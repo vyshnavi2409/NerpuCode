@@ -15,6 +15,7 @@ next-env.d.ts
 # tool folders
 .freebuff
 .cloud-attachments
+video-assets
 
 # misc
 .DS_Store

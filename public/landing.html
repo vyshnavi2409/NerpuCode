@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NerpuCode — Learn coding by voice, in your language</title>
+<meta name="description" content="NerpuCode is a voice tutor for coding. Pick a topic, ask by voice in your language, and get a lesson, a comic or handwritten notes you can hear and keep.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --background:201 100% 13%;
+  --foreground:0 0% 100%;
+  --muted-foreground:240 4% 66%;
+  --border:0 0% 18%;
+  --font-display:'Instrument Serif',serif;
+  --font-body:'Inter',sans-serif;
+  --accent:linear-gradient(100deg,#ff9a57,#ff4f8b 52%,#9b7bff);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+html,body{overflow-x:clip}
+body{background:hsl(var(--background));color:hsl(var(--foreground));font-family:var(--font-body);-webkit-font-smoothing:antialiased;line-height:1.5}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60rem 40rem at 85% 0%,hsla(200,85%,32%,.5),transparent 62%),radial-gradient(55rem 38rem at 0% 70%,hsla(220,70%,32%,.35),transparent 62%)}
+a{color:inherit;text-decoration:none}
+img,svg,video{display:block}
+
+/* dot cursor */
+.cursorDot,.cursorRing{position:fixed;top:0;left:0;z-index:9999;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .25s ease}
+.cursorDot{width:8px;height:8px;margin:-4px 0 0 -4px;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.55)}
+.cursorRing{width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid rgba(255,255,255,.45);transition:opacity .25s ease,width .25s ease,height .25s ease,margin .25s ease,background .25s ease,border-color .25s ease}
+.cursorRing.hover{width:56px;height:56px;margin:-28px 0 0 -28px;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.75)}
+body.cursorOn .cursorDot,body.cursorOn .cursorRing{opacity:1}
+@media(hover:hover) and (pointer:fine){
+  body.cursorOn,body.cursorOn a,body.cursorOn button,body.cursorOn .chip{cursor:none}
+}
+@media(hover:none),(pointer:coarse){.cursorDot,.cursorRing{display:none}}
+
+/* top scroll progress rail */
+.scrollRail{position:fixed;top:0;left:0;right:0;height:2px;z-index:60;background:rgba(255,255,255,.05);pointer-events:none}
+.scrollRail i{display:block;height:100%;width:calc(var(--p,0) * 100%);background:linear-gradient(90deg,rgba(143,202,255,.85),#fff);box-shadow:0 0 12px rgba(143,202,255,.65)}
+
+/* hero: pinned stage with scroll-scrubbed zoom */
+.hero{position:relative;height:175vh;isolation:isolate}
+.heroStage{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+.hero video.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:saturate(1.14) contrast(1.05) brightness(1.05);transform:scale(1.06);will-change:transform}
+.heroStage::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(0,22,35,.06) 0%,rgba(0,22,35,0) 34%,rgba(0,25,39,0) 90%,hsl(var(--background)) 100%)}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:40;border-bottom:1px solid transparent;transition:background .4s ease,border-color .4s ease}
+nav.scrolled{background:rgba(3,27,41,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom-color:rgba(255,255,255,.08)}
+.navIn{width:100%;max-width:80rem;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.5rem 2rem;transition:padding .4s ease}
+nav.scrolled .navIn{padding-top:.9rem;padding-bottom:.9rem}
+@media(max-width:600px){.navIn{padding:1.05rem 1.25rem}}
+.logo{display:flex;align-items:center;gap:.7rem;font-family:var(--font-display);font-size:1.875rem;line-height:1;letter-spacing:-.025em}
+.logo .mark{width:2rem;height:2rem;border-radius:.6rem;background:var(--accent);color:#04121c;display:flex;align-items:center;justify-content:center;font-family:var(--font-body);font-weight:700;font-size:1.05rem;letter-spacing:0;box-shadow:0 0 1.4rem rgba(255,90,140,.35)}
+.logo sup{font-family:var(--font-body);font-size:.6rem;letter-spacing:.08em;color:hsl(var(--muted-foreground));align-self:flex-start;margin-top:.2rem}
+.links{display:none;gap:2rem;align-items:center}
+.links a{font-size:.875rem;color:hsl(var(--muted-foreground));transition:color .15s}
+.links a:hover,.links a.active{color:hsl(var(--foreground))}
+@media(min-width:820px){.links{display:flex}}
+.navActions{display:flex;align-items:center;gap:.5rem}
+.navLogin{padding:.5rem .5rem;font-size:.875rem;color:hsl(var(--muted-foreground));transition:color .15s}
+.navLogin:hover{color:hsl(var(--foreground))}
+@media(max-width:600px){.navLogin{display:none}.navActions{gap:.375rem}.navActions .btn-sm{padding:.5rem .9rem;font-size:.8rem}}
+
+.liquid-glass{background:rgba(255,255,255,.01);background-blend-mode:luminosity;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:none;box-shadow:inset 0 1px 1px rgba(255,255,255,.1);position:relative;overflow:hidden}
+.liquid-glass::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.4px;background:linear-gradient(180deg,rgba(255,255,255,.45) 0%,rgba(255,255,255,.15) 20%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,.15) 80%,rgba(255,255,255,.45) 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;pointer-events:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border-radius:9999px;color:hsl(var(--foreground));transition:transform .15s;cursor:pointer;white-space:nowrap}
+.btn:hover{transform:scale(1.03)}
+.btn-sm{padding:.625rem 1.5rem;font-size:.875rem;line-height:1.25rem}
+.btn-lg{padding:1.25rem 3.5rem;font-size:1rem;line-height:1.5rem;margin-top:3rem}
+@media(max-width:600px){.btn-lg{padding:1.05rem 2.4rem;margin-top:2.2rem}}
+
+.heroInner{position:relative;z-index:5;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2.5rem 1.5rem 4.5rem;will-change:transform,opacity}
+.eyebrow{font-size:.75rem;line-height:1.4;letter-spacing:.28em;text-transform:uppercase;color:hsl(var(--muted-foreground));font-weight:500}
+h1{font-family:var(--font-display);font-weight:400;font-size:clamp(2.7rem,6.1vw,5.5rem);line-height:1;letter-spacing:-.03em;max-width:70rem;text-wrap:balance;background:linear-gradient(92deg,#fff 0%,#fff 26%,#cdd0d8 60%,#9b9fa9 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 em{font-style:normal;color:inherit;background:none}
+.sub{color:hsl(var(--muted-foreground));font-size:1rem;max-width:42rem;margin-top:1.9rem;line-height:1.65}
+@media(min-width:640px){.sub{font-size:1.125rem;line-height:1.75rem}}
+.heroMeta{margin-top:1.5rem;font-size:.8rem;letter-spacing:.02em;color:hsl(var(--muted-foreground));opacity:.8}
+.scrollCue{position:absolute;left:50%;bottom:1.8rem;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:.6rem;font-size:.7rem;letter-spacing:.26em;text-transform:uppercase;color:hsl(var(--muted-foreground))}
+.scrollCue i{display:block;width:1px;height:2rem;background:linear-gradient(180deg,#fff,transparent);animation:cue 2.2s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}50.01%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+@keyframes fade-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.animate-fade-rise{animation:fade-rise .8s ease-out both}
+.animate-fade-rise-delay{animation:fade-rise .8s ease-out .2s both}
+.animate-fade-rise-delay-2{animation:fade-rise .8s ease-out .4s both}
+.animate-fade-rise-delay-3{animation:fade-rise .8s ease-out .6s both}
+
+/* sections */
+.wrap{width:100%;max-width:80rem;margin:0 auto;padding:0 2rem}
+@media(max-width:600px){.wrap{padding:0 1.25rem}}
+.block{padding:6.5rem 0 2rem}
+#how{padding-top:5.5rem}
+.secHead{max-width:46rem}
+.secHead h2,.cta h2{font-family:var(--font-display);font-weight:400;font-size:clamp(2.5rem,5vw,4.1rem);line-height:1;letter-spacing:-.03em;margin-top:1rem}
+.secHead h2 em,.cta h2 em{font-style:normal;color:hsl(var(--muted-foreground))}
+.lead{color:hsl(var(--muted-foreground));margin-top:1.2rem;font-size:1.05rem;line-height:1.7;max-width:42rem}
+
+.catGrid{display:grid;grid-template-columns:1fr;gap:1.25rem;margin-top:3rem}
+@media(min-width:900px){.catGrid{grid-template-columns:1fr 1fr}}
+.cat{position:relative;border-radius:1.5rem;padding:1.75rem;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);display:flex;flex-direction:column;gap:1.3rem;transition:border-color .25s,background .25s,transform .25s}
+.cat:hover{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.05);transform:translateY(-2px)}
+.catTop{display:flex;align-items:baseline;gap:.9rem}
+.catNum{font-size:.72rem;letter-spacing:.2em;color:hsl(var(--muted-foreground));font-variant-numeric:tabular-nums}
+.cat h3{font-family:var(--font-display);font-weight:400;font-size:1.95rem;line-height:1.05;letter-spacing:-.02em}
+.cat p{color:hsl(var(--muted-foreground));font-size:.88rem;margin-top:.4rem}
+.chips{display:flex;flex-wrap:wrap;gap:.55rem}
+.chip{display:inline-flex;align-items:center;gap:.45rem;padding:.5rem 1rem;border-radius:9999px;font-size:.85rem;line-height:1.2;color:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.025);transition:background .2s,color .2s,border-color .2s,transform .2s}
+.chip::after{content:'\2192';font-size:.85em;opacity:.45;transition:transform .2s,opacity .2s}
+.chip:hover{background:#fff;color:#04131d;border-color:#fff;transform:translateY(-1px)}
+.chip:hover::after{opacity:1;transform:translateX(2px)}
+
+.steps{display:grid;grid-template-columns:1fr;gap:1.25rem;margin-top:3rem}
+@media(min-width:880px){.steps{grid-template-columns:repeat(3,1fr)}}
+.step{position:relative;border-radius:1.5rem;padding:1.9rem 1.75rem 2rem;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.stepNum{display:block;font-family:var(--font-display);font-size:2.6rem;line-height:1;color:hsl(var(--muted-foreground));opacity:.55}
+.step h3{font-family:var(--font-display);font-weight:400;font-size:1.85rem;line-height:1.1;letter-spacing:-.02em;margin-top:1.4rem}
+.step p{color:hsl(var(--muted-foreground));font-size:.95rem;line-height:1.7;margin-top:.8rem}
+.stepTag{display:inline-block;margin-top:1.3rem;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.14);border-radius:9999px;padding:.35rem .8rem}
+
+.stackList{margin-top:2.75rem;border-top:1px solid rgba(255,255,255,.1)}
+.stackItem{display:grid;grid-template-columns:1fr;gap:.3rem;align-items:baseline;padding:1.5rem 0;border-bottom:1px solid rgba(255,255,255,.1)}
+@media(min-width:760px){.stackItem{grid-template-columns:19rem 1fr;gap:1.5rem}}
+.stackName{font-family:var(--font-display);font-size:2rem;line-height:1.05;letter-spacing:-.02em}
+.stackRole{color:hsl(var(--muted-foreground));font-size:1rem;line-height:1.6}
+
+.cta{position:relative;padding:7.5rem 0 5rem}
+.cta::before{content:'';position:absolute;left:50%;top:55%;width:60rem;height:34rem;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,90,140,.14),transparent 70%);pointer-events:none}
+.ctaInner{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center}
+.cta .lead{margin-left:auto;margin-right:auto}
+.cta .btn-lg{margin-top:2.5rem}
+
+.foot{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:2rem 0 2.6rem;border-top:1px solid rgba(255,255,255,.08);color:hsl(var(--muted-foreground));font-size:.82rem}
+.foot a{color:hsl(var(--muted-foreground));transition:color .15s}
+.foot a:hover{color:#fff}
+.footLinks{display:flex;gap:1.5rem}
+
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.22,.68,0,1),transform .8s cubic-bezier(.22,.68,0,1);transition-delay:var(--d,0s)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .animate-fade-rise,.animate-fade-rise-delay,.animate-fade-rise-delay-2,.animate-fade-rise-delay-3,.scrollCue i{animation:none}
+  .reveal{opacity:1;transform:none;transition:none}
+}
+</style>
+</head>
+<body>
+
+<div class="scrollRail" aria-hidden="true"><i></i></div>
+<div class="cursorRing" aria-hidden="true"></div>
+<div class="cursorDot" aria-hidden="true"></div>
+
+<section class="hero" id="hero">
+  <div class="heroStage">
+  <video class="bg" autoplay loop muted playsinline preload="auto" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260314_131748_f2ca2a28-fed7-44c8-b9a9-bd9acdd5ec31.mp4"></video>
+  <nav>
+    <div class="navIn">
+      <a class="logo" href="#top" aria-label="NerpuCode home">
+        <span class="mark" aria-hidden="true">N</span>
+        NerpuCode<sup>AI</sup>
+      </a>
+      <div class="links">
+        <a href="#top" class="active">Home</a>
+        <a href="#topics">Topics</a>
+        <a href="#how">How it works</a>
+        <a href="#stack">The stack</a>
+      </div>
+      <div class="navActions">
+        <a class="navLogin" href="/app">Log in</a>
+        <a class="liquid-glass btn btn-sm" href="/app">Sign up</a>
+        <a class="liquid-glass btn btn-sm" href="/app#learn">Start learning</a>
+      </div>
+    </div>
+  </nav>
+  <div class="heroInner" id="top">
+    <h1 class="animate-fade-rise">Learn coding <em>by voice,</em> in your language.</h1>
+    <p class="sub animate-fade-rise-delay">Pick a topic. Ask out loud in Telugu, Hindi, Tamil or any of 11 Indian languages. NerpuCode gives you a short lesson, a four-panel comic or handwritten notes, and reads it back to you. Free. No sign-up.</p>
+    <a class="liquid-glass btn btn-lg animate-fade-rise-delay-2" href="/app#learn">Get started</a>
+  </div>
+  </div>
+</section>
+
+<section class="block" id="topics">
+  <div class="wrap">
+    <div class="secHead reveal">
+      <p class="eyebrow">Topics</p>
+      <h2>Your tech journey <em>starts here.</em></h2>
+      <p class="lead">Pick a topic below. NerpuCode opens the tutor with that topic ready. Then press Teach me.</p>
+    </div>
+
+    <div class="catGrid">
+      <article class="cat reveal" style="--d:.05s">
+        <div class="catTop">
+          <span class="catNum">01</span>
+          <div>
+            <h3>Programming Languages</h3>
+            <p>Select a language to get started</p>
+          </div>
+        </div>
+        <div class="chips">
+          <a class="chip" href="/app?topic=Python%20basics#learn">Python</a>
+          <a class="chip" href="/app?topic=JavaScript%20basics#learn">JavaScript</a>
+          <a class="chip" href="/app?topic=TypeScript%20basics#learn">TypeScript</a>
+          <a class="chip" href="/app?topic=Java%20basics#learn">Java</a>
+          <a class="chip" href="/app?topic=C%20programming%20basics#learn">C</a>
+          <a class="chip" href="/app?topic=C%2B%2B%20basics#learn">C++</a>
+          <a class="chip" href="/app?topic=Go%20basics#learn">Go</a>
+          <a class="chip" href="/app?topic=Rust%20basics#learn">Rust</a>
+          <a class="chip" href="/app?topic=PHP%20basics#learn">PHP</a>
+          <a class="chip" href="/app?topic=Swift%20basics#learn">Swift</a>
+        </div>
+      </article>
+
+      <article class="cat reveal" style="--d:.1s">
+        <div class="catTop">
+          <span class="catNum">02</span>
+          <div>
+            <h3>Frameworks &amp; Web</h3>
+            <p>Select a framework to get started</p>
+          </div>
+        </div>
+        <div class="chips">
+          <a class="chip" href="/app?topic=React%20basics#learn">React</a>
+          <a class="chip" href="/app?topic=Next.js%20basics#learn">Next.js</a>
+          <a class="chip" href="/app?topic=Node.js%20basics#learn">Node.js</a>
+          <a class="chip" href="/app?topic=Express%20basics#learn">Express</a>
+          <a class="chip" href="/app?topic=Django%20basics#learn">Django</a>
+          <a class="chip" href="/app?topic=Spring%20Boot%20basics#learn">Spring Boot</a>
+          <a class="chip" href="/app?topic=Vue%20basics#learn">Vue</a>
+          <a class="chip" href="/app?topic=Tailwind%20CSS%20basics#learn">Tailwind CSS</a>
+          <a class="chip" href="/app?topic=REST%20API%20basics#learn">REST API</a>
+        </div>
+      </article>
+
+      <article class="cat reveal" style="--d:.15s">
+        <div class="catTop">
+          <span class="catNum">03</span>
+          <div>
+            <h3>AI &amp; Data</h3>
+            <p>Select an AI topic to get started</p>
+          </div>
+        </div>
+        <div class="chips">
+          <a class="chip" href="/app?topic=Machine%20learning%20basics#learn">Machine Learning</a>
+          <a class="chip" href="/app?topic=Neural%20networks%20basics#learn">Neural Networks</a>
+          <a class="chip" href="/app?topic=How%20large%20language%20models%20work#learn">LLMs</a>
+          <a class="chip" href="/app?topic=Prompt%20engineering%20basics#learn">Prompt Engineering</a>
+          <a class="chip" href="/app?topic=What%20is%20RAG#learn">RAG</a>
+          <a class="chip" href="/app?topic=What%20are%20embeddings#learn">Embeddings</a>
+          <a class="chip" href="/app?topic=NumPy%20basics#learn">NumPy</a>
+          <a class="chip" href="/app?topic=Pandas%20basics#learn">Pandas</a>
+        </div>
+      </article>
+
+      <article class="cat reveal" style="--d:.2s">
+        <div class="catTop">
+          <span class="catNum">04</span>
+          <div>
+            <h3>Tech Bites</h3>
+            <p>Select a skill to get started</p>
+          </div>
+        </div>
+        <div class="chips">
+          <a class="chip" href="/app?topic=Git%20basics#learn">Git</a>
+          <a class="chip" href="/app?topic=GitHub%20basics#learn">GitHub</a>
+          <a class="chip" href="/app?topic=Docker%20basics#learn">Docker</a>
+          <a class="chip" href="/app?topic=Linux%20basics#learn">Linux</a>
+          <a class="chip" href="/app?topic=AWS%20basics#learn">AWS</a>
+          <a class="chip" href="/app?topic=SQL%20basics#learn">SQL</a>
+          <a class="chip" href="/app?topic=MongoDB%20basics#learn">MongoDB</a>
+          <a class="chip" href="/app?topic=Software%20testing%20basics#learn">Testing</a>
+          <a class="chip" href="/app?topic=CI%2FCD%20basics#learn">CI/CD</a>
+          <a class="chip" href="/app?topic=How%20authentication%20works#learn">Auth</a>
+        </div>
+      </article>
+
+      <article class="cat reveal" style="--d:.25s">
+        <div class="catTop">
+          <span class="catNum">05</span>
+          <div>
+            <h3>Computer Science</h3>
+            <p>Select a topic to get started</p>
+          </div>
+        </div>
+        <div class="chips">
+          <a class="chip" href="/app?topic=Data%20structures%20basics#learn">Data Structures</a>
+          <a class="chip" href="/app?topic=Algorithms%20basics#learn">Algorithms</a>
+          <a class="chip" href="/app?topic=Operating%20systems%20basics#learn">Operating Systems</a>
+          <a class="chip" href="/app?topic=Computer%20networks%20basics#learn">Computer Networks</a>
+          <a class="chip" href="/app?topic=Databases%20basics#learn">Databases</a>
+          <a class="chip" href="/app?topic=Object%20oriented%20programming%20basics#learn">OOP</a>
+          <a class="chip" href="/app?topic=System%20design%20basics#learn">System Design</a>
+        </div>
+      </article>
+
+      <article class="cat reveal" style="--d:.3s">
+        <div class="catTop">
+          <span class="catNum">06</span>
+          <div>
+            <h3>Career Paths</h3>
+            <p>Select a career path to get started</p>
+          </div>
+        </div>
+        <div class="chips">
+          <a class="chip" href="/app?topic=Frontend%20developer%20roadmap#learn">Frontend Developer</a>
+          <a class="chip" href="/app?topic=Backend%20developer%20roadmap#learn">Backend Developer</a>
+          <a class="chip" href="/app?topic=Full%20stack%20developer%20roadmap#learn">Full Stack Developer</a>
+          <a class="chip" href="/app?topic=Data%20analyst%20roadmap#learn">Data Analyst</a>
+          <a class="chip" href="/app?topic=DevOps%20roadmap#learn">DevOps Engineer</a>
+          <a class="chip" href="/app?topic=How%20to%20prepare%20for%20a%20coding%20interview#learn">Interview Prep</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="how">
+  <div class="wrap">
+    <div class="secHead reveal">
+      <p class="eyebrow">How it works</p>
+      <h2>Ask. Learn. <em>Hear it.</em></h2>
+      <p class="lead">One question gives you three ways to learn it. Use the one that fits you today.</p>
+    </div>
+    <div class="steps">
+      <article class="step reveal" style="--d:.05s">
+        <span class="stepNum">01</span>
+        <h3>Speak your question</h3>
+        <p>Tap Speak and talk in your language. Saaras v4 turns your voice into text. You can also type your question.</p>
+        <span class="stepTag">Saaras v4 &middot; Speech to text</span>
+      </article>
+      <article class="step reveal" style="--d:.12s">
+        <span class="stepNum">02</span>
+        <h3>Get a lesson, a comic or notes</h3>
+        <p>Sarvam 105B writes a short lesson in simple English. Or ask for a four-panel comic, or handwritten notes you can download as a picture.</p>
+        <span class="stepTag">Sarvam 105B &middot; Writes it</span>
+      </article>
+      <article class="step reveal" style="--d:.19s">
+        <span class="stepNum">03</span>
+        <h3>Hear it aloud</h3>
+        <p>Bulbul v4 Flash reads the lesson in your language. Tap Translate to switch the answer to another language.</p>
+        <span class="stepTag">Bulbul v4 Flash &middot; Text to speech</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="stack">
+  <div class="wrap">
+    <div class="secHead reveal">
+      <p class="eyebrow">The stack</p>
+      <h2>Built on four <em>Sarvam products.</em></h2>
+    </div>
+    <ul class="stackList">
+      <li class="stackItem reveal" style="--d:.03s">
+        <span class="stackName">Sarvam 105B</span>
+        <span class="stackRole">Writes every lesson, comic and handwritten note in simple, short steps.</span>
+      </li>
+      <li class="stackItem reveal" style="--d:.08s">
+        <span class="stackName">Saaras v4</span>
+        <span class="stackRole">Hears your voice in 11 Indian languages and turns it into text.</span>
+      </li>
+      <li class="stackItem reveal" style="--d:.13s">
+        <span class="stackName">Bulbul v4 Flash</span>
+        <span class="stackRole">Reads the lesson aloud in your language, so you can listen and learn.</span>
+      </li>
+      <li class="stackItem reveal" style="--d:.18s">
+        <span class="stackName">Sarvam Translate</span>
+        <span class="stackRole">Switches the lesson to another language when you want to compare.</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap ctaInner">
+    <p class="eyebrow reveal">Ready?</p>
+    <h2 class="reveal" style="--d:.06s">Start your <em>first lesson.</em></h2>
+    <p class="lead reveal" style="--d:.12s">No sign-up. No setup. Pick a topic, speak or type, and learn it in your own language.</p>
+    <a class="liquid-glass btn btn-lg reveal" style="--d:.18s" href="/app#learn">Open the tutor</a>
+  </div>
+</section>
+
+<footer class="wrap">
+  <div class="foot">
+    <span>NerpuCode &middot; Built with Sarvam AI for the Sarvam AI Year-End Hackathon</span>
+    <div class="footLinks">
+      <a href="#topics">Topics</a>
+      <a href="#stack">The stack</a>
+      <a href="/app#learn">The tutor</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var mq = function(q){ return window.matchMedia && window.matchMedia(q).matches; };
+  var reduce = mq('(prefers-reduced-motion: reduce)');
+  var fine = mq('(hover: hover) and (pointer: fine)');
+  var root = document.documentElement;
+  var clamp01 = function(v){ return v < 0 ? 0 : v > 1 ? 1 : v; };
+
+  var nav = document.querySelector('nav');
+  var hero = document.querySelector('.hero');
+  var video = document.querySelector('.hero video.bg');
+  var inner = document.querySelector('.heroInner');
+
+  /* Reveal on scroll: a sweep checks every frame, so fast scrolling
+     never skips a section. */
+  var pending = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  if (reduce) {
+    pending.forEach(function(el){ el.classList.add('in'); });
+    pending = [];
+  }
+  function sweepReveals(){
+    if (!pending.length) return;
+    var line = window.innerHeight * 0.88;
+    pending = pending.filter(function(el){
+      if (el.getBoundingClientRect().top > line) return true;
+      el.classList.add('in');
+      return false;
+    });
+  }
+
+  /* Inertia scrolling: the wheel eases the real page scroll like a heavy
+     scroll wheel. It moves real scroll, so sticky, anchors and the
+     scrollbar all keep working. Desktop mouse only. */
+  var smooth = { enabled: fine && !reduce, target: 0, current: 0, ease: 0.1, lastSet: -1, running: false };
+  function maxScroll(){ return Math.max(0, document.documentElement.scrollHeight - window.innerHeight); }
+  function smoothTick(){
+    var diff = smooth.target - smooth.current;
+    if (Math.abs(diff) < 0.4) { smooth.current = smooth.target; smooth.running = false; }
+    else smooth.current += diff * smooth.ease;
+    smooth.lastSet = Math.round(smooth.current);
+    window.scrollTo(0, smooth.current);
+    if (smooth.running) window.requestAnimationFrame(smoothTick);
+  }
+  function startSmooth(){
+    if (!smooth.running) { smooth.running = true; window.requestAnimationFrame(smoothTick); }
+  }
+  function scrollToY(y){
+    var dest = Math.min(maxScroll(), Math.max(0, y));
+    if (smooth.enabled) { smooth.target = dest; startSmooth(); }
+    else window.scrollTo({ top: dest, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  if (smooth.enabled) {
+    // CSS smooth scrolling would fight our own easing, so turn it off
+    // while the script drives the scroll.
+    root.style.scrollBehavior = 'auto';
+    smooth.target = smooth.current = window.scrollY;
+    window.addEventListener('wheel', function(e){
+      if (e.ctrlKey) return;
+      e.preventDefault();
+      var unit = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? window.innerHeight : 1;
+      smooth.target = Math.min(maxScroll(), Math.max(0, smooth.target + e.deltaY * unit));
+      startSmooth();
+    }, { passive: false });
+    // If something else moves the page (scrollbar drag, keyboard, a tap),
+    // take over that position once our easing is idle.
+    window.addEventListener('scroll', function(){
+      if (!smooth.running && Math.abs(window.scrollY - smooth.current) > 2) {
+        smooth.target = smooth.current = window.scrollY;
+      }
+    }, { passive: true });
+  }
+
+  /* Anchor links use the same easing */
+  Array.prototype.forEach.call(document.querySelectorAll('a[href^="#"]'), function(a){
+    a.addEventListener('click', function(e){
+      var id = a.getAttribute('href');
+      if (!id || id === '#') return;
+      var el = document.querySelector(id);
+      if (!el) return;
+      e.preventDefault();
+      scrollToY(el.getBoundingClientRect().top + window.scrollY - 80);
+    });
+  });
+
+  /* One loop drives the top progress rail, the pinned hero and the reveals */
+  function tick(){
+    var y = window.scrollY || 0;
+    var max = maxScroll();
+    var p = max > 0 ? clamp01(y / max) : 0;
+    root.style.setProperty('--p', p.toFixed(4));
+
+    if (nav) nav.classList.toggle('scrolled', y > 40);
+
+    if (hero && video && inner && !reduce) {
+      var stageH = hero.offsetHeight - window.innerHeight;
+      var out = stageH > 0 ? clamp01(-hero.getBoundingClientRect().top / stageH) : 0;
+      // the pinned scene pushes in like a camera zoom
+      video.style.transform = 'scale(' + (1.06 + out * 0.42).toFixed(3) + ')';
+      // the headline lifts, shrinks and fades while the scene zooms
+      inner.style.transform = 'translate3d(0,' + (-out * 90).toFixed(2) + 'px,0) scale(' + (1 - out * 0.07).toFixed(3) + ')';
+      inner.style.opacity = clamp01(1 - out * 1.08).toFixed(3);
+    }
+
+    sweepReveals();
+    window.requestAnimationFrame(tick);
+  }
+  window.requestAnimationFrame(tick);
+})();
+
+// Dot cursor with a soft trailing ring (desktop mouse only)
+(function(){
+  var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (!fine) return;
+  var dot = document.querySelector('.cursorDot');
+  var ring = document.querySelector('.cursorRing');
+  if (!dot || !ring) return;
+
+  var mx = -100, my = -100, rx = -100, ry = -100, shown = false;
+
+  function show(){
+    if (shown) return;
+    shown = true;
+    document.body.classList.add('cursorOn');
+  }
+  function hide(){
+    shown = false;
+    document.body.classList.remove('cursorOn');
+  }
+
+  window.addEventListener('mousemove', function(e){
+    mx = e.clientX;
+    my = e.clientY;
+    dot.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
+    if (!shown) { rx = mx; ry = my; show(); }
+  }, { passive: true });
+  document.addEventListener('mouseleave', hide);
+  document.addEventListener('mouseenter', show);
+
+  // Grow the ring over links and buttons
+  var hoverSel = 'a, button, .chip';
+  document.addEventListener('mouseover', function(e){
+    if (e.target && e.target.closest && e.target.closest(hoverSel)) ring.classList.add('hover');
+  });
+  document.addEventListener('mouseout', function(e){
+    if (e.target && e.target.closest && e.target.closest(hoverSel)) ring.classList.remove('hover');
+  });
+
+  function loop(){
+    rx += (mx - rx) * 0.18;
+    ry += (my - ry) * 0.18;
+    ring.style.transform = 'translate3d(' + rx.toFixed(2) + 'px,' + ry.toFixed(2) + 'px,0)';
+    window.requestAnimationFrame(loop);
+  }
+  loop();
+})();
+</script>
+</body>
+</html>
