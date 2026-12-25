@@ -29,6 +29,8 @@ const LANGUAGES = [
   { code: "bn-IN", label: "Bengali", native: "বাংলা" },
   { code: "mr-IN", label: "Marathi", native: "मराठी" },
   { code: "gu-IN", label: "Gujarati", native: "ગુજરાતી" },
+  { code: "or-IN", label: "Odia", native: "ଓଡ଼ିଆ" },
+  { code: "pa-IN", label: "Punjabi", native: "ਪੰਜਾਬੀ" },
 ];
 
 const CHIPS = [
@@ -37,11 +39,16 @@ const CHIPS = [
   "How does prompting work?",
   "What is an API?",
   "What is frontend vs backend?",
+  "What is HTML?",
+  "What is CSS?",
+  "What is JavaScript?",
   "What is HTTP?",
   "How does React state work?",
+  "What is Node.js?",
   "What is a database?",
   "What is Git?",
   "What is full-stack development?",
+  "How do I start my first web project?",
 ];
 
 const DONE_KEY = "nerpucode-done";
@@ -395,7 +402,7 @@ export default function Home() {
       <header className="header">
         <div className="brand">
           <div className="mark" aria-hidden="true">
-            నె
+            N
           </div>
           <div>
             <h1 className="brandName">NerpuCode</h1>
@@ -499,7 +506,15 @@ export default function Home() {
         ) : (
           <>
             <label className="fieldLabel" htmlFor="code">
-              Paste code or an error message
+              Paste code or an error message{" "}
+              <button
+                type="button"
+                className="linkBtn"
+                onClick={() => setCode("TypeError: Cannot read properties of undefined (reading 'map')")}
+                disabled={busy}
+              >
+                Use an example
+              </button>
             </label>
             <textarea
               id="code"
