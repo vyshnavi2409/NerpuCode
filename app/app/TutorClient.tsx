@@ -85,6 +85,8 @@ const CHIPS = [
 ];
 
 const DONE_KEY = "nerpucode-done";
+const STREAK_KEY = "nerpucode-streak";
+const SCORE_KEY = "nerpucode-lastscore";
 
 function errorText(err: unknown, fallback: string): string {
   return err instanceof Error && err.message ? err.message : fallback;
@@ -113,9 +115,13 @@ export default function Home() {
   const [result, setResult] = useState<LessonResult | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [done, setDone] = useState<string[]>([]);
+  const [streak, setStreak] = useState(0);
+  const [lastStudyDate, setLastStudyDate] = useState("");
+  const [lastScore, setLastScore] = useState<number | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
+  const [voiceMode, setVoiceMode] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [targetLang, setTargetLang] = useState("en-IN");
   const [translating, setTranslating] = useState(false);
@@ -145,6 +151,23 @@ export default function Home() {
     } catch {
       // ignore bad storage data
     }
+    try {
+      const raw = localStorage.getItem(STREAK_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { streak?: number; lastDate?: string };
+        if (typeof parsed.streak === "number") setStreak(parsed.streak);
+        if (typeof parsed.lastDate === "string") setLastStudyDate(parsed.lastDate);
+        try {
+          const raw2 = localStorage.getItem(SCORE_KEY);
+          if (raw2) {
+            const n = Number(raw2);
+            if (!Number.isNaN(n)) setLastScore(n);
+          }
+        } catch {}
+      }
+    } catch {
+      // ignore bad storage data
+    }
     setHydrated(true);
   }, []);
 
@@ -157,6 +180,15 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    if (!voiceMode || !topic.trim() || loading) return;
+    setVoiceMode(false);
+    void (async () => {
+      const next = await teach(topic);
+      if (next) speak(next);
+    })();
+  }, [voiceMode, topic]);
+
+  useEffect(() => {
     if (!hydrated) return;
     try {
       localStorage.setItem(DONE_KEY, JSON.stringify(done));
@@ -164,6 +196,24 @@ export default function Home() {
       // storage may be full or blocked
     }
   }, [done, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(STREAK_KEY, JSON.stringify({ streak, lastDate: lastStudyDate }));
+    } catch {
+      // storage may be full or blocked
+    }
+  }, [streak, lastStudyDate, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      if (lastScore !== null) localStorage.setItem(SCORE_KEY, String(lastScore));
+    } catch {
+      // storage may be full or blocked
+    }
+  }, [lastScore, hydrated]);
 
   useEffect(() => {
     return () => {
@@ -239,8 +289,8 @@ export default function Home() {
     setTab(next);
   }
 
-  async function teach() {
-    const cleanTopic = topic.trim();
+  async function teach(overrideTopic?: string) {
+    const cleanTopic = (overrideTopic ?? topic).trim();
     if (!cleanTopic) {
       setError("Please type or speak a topic first.");
       return;
@@ -255,6 +305,7 @@ export default function Home() {
           mode: "lesson",
           language: `${currentLang.label} (${currentLang.code})`,
           topic: cleanTopic,
+          lastScore: lastScore,
         }),
       });
       const data = await readJson(res);
@@ -274,11 +325,13 @@ export default function Home() {
       if (learnMode === "comic") {
         void makeComic(next);
       }
+      return next;
     } catch (err) {
       setError(errorText(err, "Could not make the lesson. Please try again."));
     } finally {
       setLoading(false);
     }
+    return null;
   }
 
   async function explain() {
@@ -317,15 +370,16 @@ export default function Home() {
     }
   }
 
-  async function speak() {
-    if (!result || speaking) return;
+  async function speak(target?: LessonResult | null) {
+    const r = target ?? result;
+    if (!r || speaking) return;
     setError("");
     setSpeaking(true);
     try {
       const res = await fetch("/api/speak", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: result.lesson, languageCode: lang }),
+        body: JSON.stringify({ text: r.lesson, languageCode: lang }),
       });
       const data = await readJson(res);
       if (!res.ok || typeof data.audio !== "string") {
@@ -391,6 +445,19 @@ export default function Home() {
     if (index === result.quiz.answerIndex) {
       const title = result.title;
       setDone((prev) => (prev.includes(title) ? prev : [...prev, title]));
+      // Update learning streak
+      setLastScore(1);
+      const today = new Date().toISOString().slice(0, 10);
+      setStreak((prev) => {
+        if (lastStudyDate === today) return prev;
+        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        if (lastStudyDate === yesterday) return prev + 1;
+        return 1;
+      });
+      setLastStudyDate(today);
+    } else {
+      // Wrong answer - lower difficulty next time
+      setLastScore(0);
     }
   }
 
@@ -447,6 +514,8 @@ export default function Home() {
           }
           setTab("lesson");
           setTopic(text);
+          // Voice-to-voice loop: auto-teach and auto-speak
+          setVoiceMode(true);
         } catch (err) {
           setError(errorText(err, "Could not understand the voice. Please try again."));
         } finally {
@@ -1168,6 +1237,12 @@ export default function Home() {
               {recap.remember && <p className="paperRemember">{recap.remember}</p>}
             </div>
           </section>
+        )}
+
+        {streak > 0 && (
+          <p className="progress streakLine">
+            🔥 <strong>{streak}</strong> day{streak === 1 ? "" : "s"} streak — keep it going!
+          </p>
         )}
 
         {done.length > 0 && (

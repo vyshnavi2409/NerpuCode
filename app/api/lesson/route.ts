@@ -50,6 +50,7 @@ type Body = {
   code?: string;
   lesson?: string;
   topics?: string[];
+  lastScore?: number;
   question?: string;
 };
 
@@ -229,6 +230,10 @@ export async function POST(req: Request) {
         .filter(Boolean)
         .slice(0, 12)
     : [];
+  const lastScore =
+    typeof body.lastScore === "number" && (body.lastScore === 0 || body.lastScore === 1)
+      ? body.lastScore
+      : null;
 
   if (mode === "lesson" && !topic) return fail("Please type or speak a topic first.", 400);
   if (mode === "explain" && !code) {
@@ -309,6 +314,11 @@ export async function POST(req: Request) {
       `You are NerpuCode, a warm and patient teacher of AI and full-stack web development. ` +
       `Reply in ${language} only. Use very simple words and short sentences. ` +
       `Keep each lesson under 150 words. Use one small real-life example. ` +
+      (lastScore === 0
+        ? `The student got the last quiz wrong. Make this lesson simpler and re-explain the basics. `
+        : lastScore === 1
+          ? `The student got the last quiz right. You may add one slightly harder idea. `
+          : ``) +
       `For code or errors: explain in plain words and give one small fix or tip. ` +
       `Always reply with valid JSON only, no markdown fences, in this shape: ` +
       `{"title": string, "lesson": string, "quiz": {"question": string, "options": [4 strings], "answerIndex": number, "explanation": string} | null}. ` +
