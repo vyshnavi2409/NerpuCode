@@ -253,12 +253,12 @@ export default function Home() {
     els.forEach((el) => io.observe(el));
     const fallback = window.setTimeout(() => {
       els.forEach((el) => el.classList.add("in"));
-    }, 1200);
+    }, 400);
     return () => {
       window.clearTimeout(fallback);
       io.disconnect();
     };
-  }, []);
+  }, [view]);
 
   function stopAudio() {
     if (audioRef.current) {
