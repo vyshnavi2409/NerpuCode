@@ -1838,3 +1838,241 @@ body {
     font-size: clamp(2.3rem, 11vw, 3rem);
   }
 }
+
+/* Follow-up, quiz, feedback */
+
+.navRight {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.feedbackBtn {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.03);
+  white-space: nowrap;
+}
+
+.feedbackBtn:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-1px);
+}
+
+.followBox {
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.followTitle {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.followHint {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.followItem {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(5, 28, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.followQ {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.followQ strong,
+.followWho {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.followAHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.followAHead .followWho {
+  margin: 0;
+}
+
+.followA {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--silver);
+}
+
+.followRow {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  margin-top: 4px;
+}
+
+.followInput {
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+.followAskBtn {
+  flex: none;
+  padding: 13px 26px;
+}
+
+.quizEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.quizEmpty .modeBtn {
+  flex: none;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 10px 20px;
+  color: #fff;
+}
+
+.quizEmpty .modeBtn:hover:not(:disabled) {
+  background: #fff;
+  color: #04131d;
+}
+
+.modalBack {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 10, 18, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.modal {
+  width: 100%;
+  max-width: 460px;
+  background: rgba(5, 28, 42, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 22px;
+  padding: 22px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+}
+
+.modalHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.modalTitle {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.8rem;
+  line-height: 1.1;
+}
+
+.modalQ {
+  margin: 14px 0 8px;
+  font-size: 14.5px;
+  color: var(--silver);
+}
+
+.modalOpts {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.optChip {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--silver);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+}
+
+.optChip:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.optChipOn {
+  background: #fff;
+  color: #04131d;
+  border-color: #fff;
+}
+
+.modalText {
+  margin-top: 14px;
+}
+
+.modalActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.modalMsg {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .feedbackBtn {
+    padding: 0.5rem 0.8rem;
+    font-size: 0.8rem;
+  }
+
+  .navRight {
+    gap: 0.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

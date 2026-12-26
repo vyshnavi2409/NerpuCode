@@ -44,12 +44,13 @@ type Recap = {
 };
 
 type Body = {
-  mode?: "lesson" | "explain" | "comic" | "recap";
+  mode?: "lesson" | "explain" | "comic" | "recap" | "followup" | "quiz";
   language?: string;
   topic?: string;
   code?: string;
   lesson?: string;
   topics?: string[];
+  question?: string;
 };
 
 function fail(message: string, status: number) {
@@ -210,13 +211,18 @@ export async function POST(req: Request) {
   }
 
   const mode =
-    body.mode === "explain" || body.mode === "comic" || body.mode === "recap"
+    body.mode === "explain" ||
+    body.mode === "comic" ||
+    body.mode === "recap" ||
+    body.mode === "followup" ||
+    body.mode === "quiz"
       ? body.mode
       : "lesson";
   const language = String(body.language || "Telugu").slice(0, 80);
   const topic = String(body.topic || "").trim().slice(0, 500);
   const code = String(body.code || "").slice(0, 4000).trim();
   const lessonText = String(body.lesson || "").trim().slice(0, 3000);
+  const question = String(body.question || "").trim().slice(0, 500);
   const topics = Array.isArray(body.topics)
     ? body.topics
         .map((t) => String(t).trim().slice(0, 200))
@@ -231,6 +237,15 @@ export async function POST(req: Request) {
   if (mode === "comic" && !topic) return fail("Open a lesson first. Then I can draw the comic.", 400);
   if (mode === "recap" && topics.length === 0) {
     return fail("Finish one topic first. Then I can write your recap.", 400);
+  }
+  if (mode === "followup" && !question) {
+    return fail("Please ask a follow-up question first.", 400);
+  }
+  if (mode === "followup" && !lessonText) {
+    return fail("Open a lesson first. Then ask your follow-up.", 400);
+  }
+  if (mode === "quiz" && !lessonText) {
+    return fail("Open a lesson first. Then I can make a quiz.", 400);
   }
 
   const rules =
@@ -265,6 +280,30 @@ export async function POST(req: Request) {
       `"intro" is one friendly line. "remember" is one final line that sums up the whole note.`;
     userMessage = `Topics to learn or revise:\n- ${topics.join("\n- ")}`;
     temperature = 0.4;
+  } else if (mode === "followup") {
+    system =
+      `You are NerpuCode, a warm and patient teacher of AI and full-stack web development. ` +
+      `The student stopped the lesson to ask a follow-up question. ` +
+      rules +
+      `Shape: {"answer": string}. ` +
+      `Answer the question directly in 2 to 4 short sentences. ` +
+      `If the student has a wrong idea, correct it kindly with one small real-life example. ` +
+      `If the student asks for a different example, give a new and simple one. ` +
+      `Do not repeat the whole lesson. Stay on the same topic.`;
+    userMessage =
+      `Topic: ${topic}\nLesson so far:\n${lessonText}\n\nStudent's follow-up: ${question}`;
+    temperature = 0.4;
+  } else if (mode === "quiz") {
+    system =
+      `You are NerpuCode, a warm and patient teacher of AI and full-stack web development. ` +
+      rules +
+      `You make one multiple-choice question that checks if the student understood the lesson. ` +
+      `Shape: {"quiz": {"question": string, "options": [4 strings], "answerIndex": number, "explanation": string}}. ` +
+      `The question must test the main idea, not a small detail. ` +
+      `Give exactly 4 short options. Only one option is correct. "answerIndex" is the 0-based index of the correct option. ` +
+      `"explanation" is one short sentence that says why the answer is right.`;
+    userMessage = `Topic: ${topic || "the lesson"}\nLesson:\n${lessonText}`;
+    temperature = 0.5;
   } else {
     system =
       `You are NerpuCode, a warm and patient teacher of AI and full-stack web development. ` +
@@ -341,6 +380,21 @@ export async function POST(req: Request) {
     const recap = toRecap(parsed, "My notes");
     if (!recap) return fail("Sarvam did not send a recap. Please try again.", 502);
     return NextResponse.json(recap);
+  }
+
+  if (mode === "followup") {
+    const answer =
+      typeof parsed?.answer === "string" && parsed.answer.trim()
+        ? parsed.answer.trim()
+        : text.trim();
+    if (!answer) return fail("Sarvam did not answer the question. Please try again.", 502);
+    return NextResponse.json({ answer });
+  }
+
+  if (mode === "quiz") {
+    const quiz = toQuiz(parsed?.quiz ?? parsed ?? null);
+    if (!quiz) return fail("Sarvam did not make a quiz. Please try again.", 502);
+    return NextResponse.json({ quiz });
   }
 
   const fallbackTitle = mode === "explain" ? "Explanation" : topic || "Lesson";

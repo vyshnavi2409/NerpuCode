@@ -21,3 +21,6 @@ video-assets
 .DS_Store
 *.log
 .vercel
+/freebuff-sites-build/
+/.open-next/
+/.wrangler/
