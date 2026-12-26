@@ -122,6 +122,7 @@ export default function Home() {
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [voiceMode, setVoiceMode] = useState(false);
+  const [view, setView] = useState<"dashboard" | "learn" | "comic" | "notes">("learn");
   const [speaking, setSpeaking] = useState(false);
   const [targetLang, setTargetLang] = useState("en-IN");
   const [translating, setTranslating] = useState(false);
@@ -850,7 +851,31 @@ export default function Home() {
   const busy = loading || transcribing;
 
   return (
-    <main className="page">
+    <div className="appLayout">
+      <aside className="sidebar" aria-label="App navigation">
+        <a className="brand" href="/landing.html">
+          <span className="mark" aria-hidden="true">N</span>
+          <span className="brandName">NerpuCode</span>
+        </a>
+        <nav className="sideNav">
+          <button type="button" className={view === "dashboard" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => setView("dashboard")}>
+            📊 Dashboard
+          </button>
+          <button type="button" className={view === "learn" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => setView("learn")}>
+            📚 Learn
+          </button>
+          <button type="button" className={view === "comic" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => setView("comic")}>
+            🎨 Comic
+          </button>
+          <button type="button" className={view === "notes" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => setView("notes")}>
+            ✍️ Notes
+          </button>
+        </nav>
+        {streak > 0 && (
+          <p className="sideStreak">🔥 {streak} day streak</p>
+        )}
+      </aside>
+      <main className="page">
       <div className="bg" aria-hidden="true">
         <video
           className="bgVideo"
@@ -880,6 +905,7 @@ export default function Home() {
         </a>
       </header>
 
+      {view === "learn" && (
       <section className="appSection" id="learn">
         <div className="appHead reveal">
           <div>
@@ -1177,68 +1203,6 @@ export default function Home() {
           </section>
         )}
 
-        {comic && (
-          <section className="comic">
-            <div className="comicHead">
-              <h2 className="comicTitle">{comic.title}</h2>
-              <button type="button" className="tinyBtn" onClick={() => setComic(null)}>
-                Close
-              </button>
-            </div>
-            <div className="comicGrid">
-              {comic.panels.map((panel, i) => (
-                <article className="comicPanel" key={i}>
-                  <div className={`comicScene scene${i % 4}`}>
-                    <span className="comicNo">{i + 1}</span>
-                    <span className="comicArt" aria-hidden="true">
-                      {ART[panel.art] ?? "✨"}
-                    </span>
-                  </div>
-                  <div className="comicBubbles">
-                    {panel.lines.map((line, j) => (
-                      <p className="bubble" key={j}>
-                        <span className="bubbleWho">{line.speaker}</span>
-                        {line.text}
-                      </p>
-                    ))}
-                  </div>
-                  {panel.caption && <p className="comicCaption">{panel.caption}</p>}
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {recap && (
-          <section className="recap">
-            <div className="recapHead">
-              <h2 className="recapTitle">{recap.title}</h2>
-              <div className="recapBtns">
-                <button type="button" className="downloadBtn" onClick={downloadNotes}>
-                  ⬇️ Download notes
-                </button>
-                <button type="button" className="tinyBtn" onClick={() => setRecap(null)}>
-                  Close
-                </button>
-              </div>
-            </div>
-            <div className="paper">
-              {recap.intro && <p className="paperIntro">{recap.intro}</p>}
-              {recap.sections.map((section, i) => (
-                <div className="paperSection" key={i}>
-                  <h3 className="paperTopic">{section.topic}</h3>
-                  <ul className="paperPoints">
-                    {section.points.map((point, j) => (
-                      <li key={j}>{point}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-              {recap.remember && <p className="paperRemember">{recap.remember}</p>}
-            </div>
-          </section>
-        )}
-
         {streak > 0 && (
           <p className="progress streakLine">
             🔥 <strong>{streak}</strong> day{streak === 1 ? "" : "s"} streak — keep it going!
@@ -1265,6 +1229,136 @@ export default function Home() {
           text) · Bulbul v4 Flash (text to speech) · Sarvam Translate (translation)
         </footer>
       </section>
+      )}
+
+      {view === "dashboard" && (
+        <section className="appSection" id="dashboard">
+          <div className="appHead reveal">
+            <div>
+              <p className="kicker">Dashboard</p>
+              <h1 className="sectionTitle">Your <em>progress.</em></h1>
+              <p className="appLead">Track your learning streak, topics done, and last quiz score.</p>
+            </div>
+          </div>
+          <div className="panel reveal">
+            <div className="dashboardGrid">
+              <div className="dashCard">
+                <span className="dashNum">{streak}</span>
+                <span className="dashLabel">Day streak</span>
+              </div>
+              <div className="dashCard">
+                <span className="dashNum">{done.length}</span>
+                <span className="dashLabel">Topics done</span>
+              </div>
+              <div className="dashCard">
+                <span className="dashNum">{lastScore === 1 ? "✓" : lastScore === 0 ? "✗" : "—"}</span>
+                <span className="dashLabel">Last quiz</span>
+              </div>
+            </div>
+            {done.length > 0 && (
+              <p className="progress">
+                <strong>{done.length}</strong> {done.length === 1 ? "topic" : "topics"} done:{" "}
+                {done.join(", ")}
+              </p>
+            )}
+            <div className="actionsRow">
+              <button type="button" className="primaryBtn" onClick={() => setView("learn")}>
+                Continue learning
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {view === "comic" && comic && (
+        <section className="comic">
+          <div className="comicHead">
+            <h2 className="comicTitle">{comic.title}</h2>
+            <button type="button" className="tinyBtn" onClick={() => setComic(null)}>Close</button>
+          </div>
+          <div className="comicGrid">
+            {comic.panels.map((panel, i) => (
+              <article className="comicPanel" key={i}>
+                <div className={`comicScene scene${i % 4}`}>
+                  <span className="comicNo">{i + 1}</span>
+                  <span className="comicArt" aria-hidden="true">{ART[panel.art] ?? "✨"}</span>
+                </div>
+                <div className="comicBubbles">
+                  {panel.lines.map((line, j) => (
+                    <p className="bubble" key={j}>
+                      <span className="bubbleWho">{line.speaker}</span>
+                      {line.text}
+                    </p>
+                  ))}
+                </div>
+                {panel.caption && <p className="comicCaption">{panel.caption}</p>}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {view === "comic" && !comic && (
+        <section className="appSection" id="comic-empty">
+          <div className="appHead reveal">
+            <div>
+              <p className="kicker">Comic</p>
+              <h1 className="sectionTitle">No comic <em>yet.</em></h1>
+              <p className="appLead">Go to Learn, pick a topic, and choose “Teach me with a comic”.</p>
+            </div>
+          </div>
+          <div className="panel reveal">
+            <div className="actionsRow">
+              <button type="button" className="primaryBtn" onClick={() => setView("learn")}>Go to Learn</button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {view === "notes" && recap && (
+        <section className="recap">
+          <div className="recapHead">
+            <h2 className="recapTitle">{recap.title}</h2>
+            <div className="recapBtns">
+              <button type="button" className="downloadBtn" onClick={downloadNotes}>⬇️ Download notes</button>
+              <button type="button" className="tinyBtn" onClick={() => setRecap(null)}>Close</button>
+            </div>
+          </div>
+          <div className="recapBody">
+            <p className="recapIntro">{recap.intro}</p>
+            {recap.sections.map((sec, i) => (
+              <div className="recapSection" key={i}>
+                <h3 className="recapSectionTitle">{sec.topic}</h3>
+                <ul className="recapPoints">
+                  {sec.points.map((pt, j) => (
+                    <li key={j}>{pt}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <p className="recapRemember">{recap.remember}</p>
+          </div>
+        </section>
+      )}
+
+      {view === "notes" && !recap && (
+        <section className="appSection" id="notes-empty">
+          <div className="appHead reveal">
+            <div>
+              <p className="kicker">Notes</p>
+              <h1 className="sectionTitle">No notes <em>yet.</em></h1>
+              <p className="appLead">Go to Learn, pick a topic, and choose “Write my notes”.</p>
+            </div>
+          </div>
+          <div className="panel reveal">
+            <div className="actionsRow">
+              <button type="button" className="primaryBtn" onClick={() => setView("learn")}>Go to Learn</button>
+            </div>
+          </div>
+        </section>
+      )}
+
     </main>
+    </div>
   );
 }
