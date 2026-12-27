@@ -871,6 +871,30 @@ export default function Home() {
             ✍️ Notes
           </button>
         </nav>
+        <div className="sideGroup" role="group" aria-label="How do you want to learn?">
+          <p className="sideGroupTitle">Learn a topic as</p>
+          <button
+            type="button"
+            className={view === "learn" && learnMode === "lesson" ? "sideSubItem sideSubActive" : "sideSubItem"}
+            onClick={() => { setLearnMode("lesson"); setView("learn"); }}
+          >
+            📖 Lesson
+          </button>
+          <button
+            type="button"
+            className={view === "learn" && learnMode === "comic" ? "sideSubItem sideSubActive" : "sideSubItem"}
+            onClick={() => { setLearnMode("comic"); setView("learn"); }}
+          >
+            🎨 Comic
+          </button>
+          <button
+            type="button"
+            className={view === "learn" && learnMode === "recap" ? "sideSubItem sideSubActive" : "sideSubItem"}
+            onClick={() => { setLearnMode("recap"); setView("learn"); }}
+          >
+            ✍️ Handwritten notes
+          </button>
+        </div>
         {streak > 0 && (
           <p className="sideStreak">🔥 {streak} day streak</p>
         )}
