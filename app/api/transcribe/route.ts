@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { guardApiRequest, timedSignal } from "../../lib/api-guard";
+import { isLanguageCode } from "../../lib/voice-intent";
 
 export const runtime = "nodejs";
 
@@ -34,6 +36,9 @@ export async function POST(req: Request) {
     );
   }
 
+  const blocked = guardApiRequest(req, MAX_BYTES + 65536);
+  if (blocked) return blocked;
+
   let form: FormData;
   try {
     form = await req.formData();
@@ -53,16 +58,20 @@ export async function POST(req: Request) {
   const outgoing = new FormData();
   outgoing.append("file", audio, filename);
   outgoing.append("model", "saaras:v4");
-  outgoing.append("mode", "transcribe");
+  outgoing.append("mode", "codemix");
+  const language = form.get("languageCode");
+  if (isLanguageCode(language)) outgoing.append("language_code", language);
 
   let res: Response;
   try {
     res = await fetch(STT_URL, {
       method: "POST",
+      signal: timedSignal(req),
       headers: { "api-subscription-key": key },
       body: outgoing,
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") return fail("Sarvam took too long to respond. Please try again.", 504);
     return fail("Could not reach Sarvam. Check your internet connection and try again.", 502);
   }
 

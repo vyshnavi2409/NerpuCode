@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { guardApiRequest, timedSignal } from "../../lib/api-guard";
 
 export const runtime = "nodejs";
 
@@ -204,9 +205,14 @@ export async function POST(req: Request) {
     );
   }
 
+  const blocked = guardApiRequest(req);
+  if (blocked) return blocked;
+
   let body: Body;
   try {
-    body = (await req.json()) as Body;
+    const value: unknown = await req.json();
+    if (!value || typeof value !== "object" || Array.isArray(value)) return fail("Request body must be an object.", 400);
+    body = value as Body;
   } catch {
     return fail("The request was not valid JSON.", 400);
   }
@@ -333,6 +339,7 @@ export async function POST(req: Request) {
   try {
     res = await fetch(CHAT_URL, {
       method: "POST",
+      signal: timedSignal(req),
       headers: {
         "Content-Type": "application/json",
         "api-subscription-key": key,
@@ -344,9 +351,13 @@ export async function POST(req: Request) {
           { role: "user", content: userMessage },
         ],
         temperature,
+        response_format: { type: "json_object" },
+        max_tokens: mode === "recap" ? 3000 : 2000,
+        ...(MODEL === "sarvam-105b" ? { reasoning_effort: "none" } : {}),
       }),
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") return fail("Sarvam took too long to respond. Please try again.", 504);
     return fail("Could not reach Sarvam. Check your internet connection and try again.", 502);
   }
 
@@ -396,7 +407,7 @@ export async function POST(req: Request) {
     const answer =
       typeof parsed?.answer === "string" && parsed.answer.trim()
         ? parsed.answer.trim()
-        : text.trim();
+        : "";
     if (!answer) return fail("Sarvam did not answer the question. Please try again.", 502);
     return NextResponse.json({ answer });
   }
@@ -415,7 +426,8 @@ export async function POST(req: Request) {
   const lesson =
     typeof parsed?.lesson === "string" && parsed.lesson.trim()
       ? parsed.lesson.trim()
-      : text.trim();
+      : "";
+  if (!lesson) return fail("Sarvam returned an invalid lesson. Please try again.", 502);
   const quiz = mode === "explain" ? null : toQuiz(parsed?.quiz ?? null);
 
   const result: Lesson = { title, lesson, quiz };

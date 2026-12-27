@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { LANGUAGES, isLanguageCode, parseVoiceIntent } from "../lib/voice-intent";
+import { dayStr, rescheduleReview } from "../lib/review-state";
 
 type Tab = "lesson" | "explain" | "playground";
 
@@ -17,7 +19,7 @@ type LessonResult = {
   quiz: Quiz | null;
 };
 
-type Translated = { label: string; text: string };
+type Translated = { label: string; text: string; code: string };
 
 type ComicLine = { speaker: string; text: string };
 
@@ -52,7 +54,7 @@ const AVATARS = [
 const REVIEW_KEY = "nerpucode-review";
 const AVATAR_KEY = "nerpucode-avatar";
 const CACHE_KEY = "nerpucode-cache";
-const REVIEW_DAYS = [1, 3, 7];
+
 
 const PLAY_START = `<!doctype html>
 <html>
@@ -70,10 +72,6 @@ const PLAY_START = `<!doctype html>
 
 const VOICE_HELP =
   "Voice commands: “repeat”, “stop”, “translate to Hindi”, “draw a comic”, “quiz me”, “write my notes”.";
-
-function dayStr(offset = 0): string {
-  return new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
-}
 
 const ART: Record<string, string> = {
   robot: "🤖",
@@ -97,20 +95,6 @@ const ART: Record<string, string> = {
   cookie: "🍪",
   heart: "💛",
 };
-
-const LANGUAGES = [
-  { code: "te-IN", label: "Telugu", native: "తెలుగు" },
-  { code: "hi-IN", label: "Hindi", native: "हिन्दी" },
-  { code: "en-IN", label: "English", native: "English" },
-  { code: "ta-IN", label: "Tamil", native: "தமிழ்" },
-  { code: "kn-IN", label: "Kannada", native: "ಕನ್ನಡ" },
-  { code: "ml-IN", label: "Malayalam", native: "മലയാളം" },
-  { code: "bn-IN", label: "Bengali", native: "বাংলা" },
-  { code: "mr-IN", label: "Marathi", native: "मराठी" },
-  { code: "gu-IN", label: "Gujarati", native: "ગુજરાતી" },
-  { code: "or-IN", label: "Odia", native: "ଓଡ଼ିଆ" },
-  { code: "pa-IN", label: "Punjabi", native: "ਪੰਜਾਬੀ" },
-];
 
 const CHIPS = [
   "What is AI?",
@@ -189,11 +173,15 @@ export default function Home() {
   const [avatar, setAvatar] = useState("nova");
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [reviewAnswer, setReviewAnswer] = useState<number | null>(null);
+  const [answeredReview, setAnsweredReview] = useState<ReviewItem | null>(null);
   const [playCode, setPlayCode] = useState(PLAY_START);
   const [playDoc, setPlayDoc] = useState("");
   const [online, setOnline] = useState(true);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const speechRequest = useRef<AbortController | null>(null);
+  const lessonRequest = useRef<AbortController | null>(null);
+  const translationRequest = useRef<AbortController | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const stopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -202,7 +190,7 @@ export default function Home() {
   const otherLangs = LANGUAGES.filter((l) => l.code !== lang);
   const currentAvatar = AVATARS.find((a) => a.id === avatar) ?? AVATARS[0];
   const dueReviews = reviews.filter((r) => r.due <= dayStr(0));
-  const reviewNow = dueReviews[0] ?? null;
+  const reviewNow = answeredReview ?? dueReviews[0] ?? null;
 
   useEffect(() => {
     try {
@@ -259,13 +247,25 @@ export default function Home() {
       const c = localStorage.getItem(CACHE_KEY);
       if (c) {
         const saved = JSON.parse(c) as {
+          version?: number;
+          lang?: string;
+          topic?: string;
+          selected?: number | null;
+          tab?: Tab;
           result?: LessonResult | null;
           comic?: Comic | null;
           recap?: Recap | null;
         };
-        if (saved.result) setResult(saved.result);
-        if (saved.comic) setComic(saved.comic);
-        if (saved.recap) setRecap(saved.recap);
+        if (saved.version === 2 && isLanguageCode(saved.lang)) {
+          setLang(saved.lang);
+          setTargetLang(saved.lang === "en-IN" ? "hi-IN" : "en-IN");
+          if (typeof saved.topic === "string") setTopic(saved.topic);
+          if (saved.tab === "lesson" || saved.tab === "explain" || saved.tab === "playground") setTab(saved.tab);
+          if (saved.result) setResult(saved.result);
+          if (saved.comic) setComic(saved.comic);
+          if (saved.recap) setRecap(saved.recap);
+          if (typeof saved.selected === "number") setSelected(saved.selected);
+        }
       }
     } catch {
       // ignore bad storage data
@@ -273,22 +273,25 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(AVATAR_KEY, avatar);
     } catch {}
-  }, [avatar]);
+  }, [avatar, hydrated]);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(REVIEW_KEY, JSON.stringify(reviews));
     } catch {}
-  }, [reviews]);
+  }, [reviews, hydrated]);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ result, comic, recap }));
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ version: 2, lang, topic, tab, selected, result, comic, recap }));
     } catch {}
-  }, [result, comic, recap]);
+  }, [result, comic, recap, lang, topic, tab, selected, hydrated]);
 
   useEffect(() => {
     setOnline(navigator.onLine);
@@ -320,7 +323,7 @@ export default function Home() {
       const next = await teach(topic);
       if (next) speak(next);
     })();
-  }, [voiceMode, topic]);
+  }, [voiceMode, topic, loading]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -351,6 +354,9 @@ export default function Home() {
 
   useEffect(() => {
     return () => {
+      speechRequest.current?.abort();
+      lessonRequest.current?.abort();
+      translationRequest.current?.abort();
       if (stopTimerRef.current) clearTimeout(stopTimerRef.current);
       if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
         try {
@@ -394,6 +400,8 @@ export default function Home() {
   }, [view]);
 
   function stopAudio() {
+    speechRequest.current?.abort();
+    speechRequest.current = null;
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.src = "";
@@ -404,6 +412,12 @@ export default function Home() {
 
   function resetResult() {
     stopAudio();
+    lessonRequest.current?.abort();
+    lessonRequest.current = null;
+    translationRequest.current?.abort();
+    translationRequest.current = null;
+    setLoading(false);
+    setTranslating(false);
     setResult(null);
     setSelected(null);
     setTranslated(null);
@@ -422,6 +436,7 @@ export default function Home() {
 
   function changeTab(next: Tab) {
     if (next !== "playground") resetResult();
+    else stopAudio();
     setTab(next);
   }
 
@@ -432,10 +447,13 @@ export default function Home() {
       return;
     }
     resetResult();
+    const controller = new AbortController();
+    lessonRequest.current = controller;
     setLoading(true);
     try {
       const res = await fetch("/api/lesson", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           mode: "lesson",
@@ -445,6 +463,7 @@ export default function Home() {
         }),
       });
       const data = await readJson(res);
+      if (lessonRequest.current !== controller) return null;
       if (!res.ok) {
         throw new Error(
           typeof data.error === "string" ? data.error : "Could not make the lesson. Please try again.",
@@ -463,9 +482,13 @@ export default function Home() {
       }
       return next;
     } catch (err) {
+      if (lessonRequest.current !== controller) return null;
       setError(errorText(err, "Could not make the lesson. Please try again."));
     } finally {
-      setLoading(false);
+      if (lessonRequest.current === controller) {
+        lessonRequest.current = null;
+        setLoading(false);
+      }
     }
     return null;
   }
@@ -477,10 +500,13 @@ export default function Home() {
       return;
     }
     resetResult();
+    const controller = new AbortController();
+    lessonRequest.current = controller;
     setLoading(true);
     try {
       const res = await fetch("/api/lesson", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           mode: "explain",
@@ -489,6 +515,7 @@ export default function Home() {
         }),
       });
       const data = await readJson(res);
+      if (lessonRequest.current !== controller) return null;
       if (!res.ok) {
         throw new Error(
           typeof data.error === "string" ? data.error : "Could not explain it. Please try again.",
@@ -500,22 +527,29 @@ export default function Home() {
         quiz: null,
       });
     } catch (err) {
+      if (lessonRequest.current !== controller) return null;
       setError(errorText(err, "Could not explain it. Please try again."));
     } finally {
-      setLoading(false);
+      if (lessonRequest.current === controller) {
+        lessonRequest.current = null;
+        setLoading(false);
+      }
     }
   }
 
-  async function speak(target?: LessonResult | null, textOverride?: string) {
+  async function speak(target?: LessonResult | null, textOverride?: string, languageCode = lang) {
     const r = target ?? result;
-    if (!r || speaking) return;
+    if (!r || speechRequest.current) return;
+    const controller = new AbortController();
+    speechRequest.current = controller;
     setError("");
     setSpeaking(true);
     try {
       const res = await fetch("/api/speak", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: textOverride ?? r.lesson, languageCode: lang }),
+        signal: controller.signal,
+        body: JSON.stringify({ text: textOverride ?? r.lesson, languageCode }),
       });
       const data = await readJson(res);
       if (!res.ok || typeof data.audio !== "string") {
@@ -525,39 +559,50 @@ export default function Home() {
             : "Could not read the lesson aloud. Please try again.",
         );
       }
+      if (speechRequest.current !== controller || controller.signal.aborted) return;
       const audio = new Audio("data:audio/wav;base64," + data.audio);
       audioRef.current = audio;
       audio.onended = () => {
-        if (audioRef.current === audio) audioRef.current = null;
+        if (audioRef.current !== audio) return;
+        audioRef.current = null;
+        speechRequest.current = null;
         setSpeaking(false);
       };
       audio.onerror = () => {
-        if (audioRef.current === audio) audioRef.current = null;
+        if (audioRef.current !== audio) return;
+        audioRef.current = null;
+        speechRequest.current = null;
         setSpeaking(false);
         setError("The audio could not be played. Please try again.");
       };
       await audio.play();
     } catch (err) {
+      if (speechRequest.current !== controller) return;
+      speechRequest.current = null;
       setSpeaking(false);
       setError(errorText(err, "Could not read the lesson aloud. Please try again."));
     }
   }
 
-  async function translate(override?: string) {
-    if (!result || translating) return;
+  async function translate(override?: string, readAloud = false) {
+    if (!result || translationRequest.current) return;
     const code = override ?? targetLang;
     const target = LANGUAGES.find((l) => l.code === code);
     if (!target) return;
     if (code === lang) {
-      setError(`The lesson is already in ${target.label}.`);
+      if (readAloud) void speak(result);
+      else setError(`The lesson is already in ${target.label}.`);
       return;
     }
+    const controller = new AbortController();
+    translationRequest.current = controller;
     setTargetLang(code);
     setError("");
     setTranslating(true);
     try {
       const res = await fetch("/api/translate", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           text: result.lesson,
@@ -566,6 +611,7 @@ export default function Home() {
         }),
       });
       const data = await readJson(res);
+      if (translationRequest.current !== controller) return;
       if (!res.ok || typeof data.translatedText !== "string") {
         throw new Error(
           typeof data.error === "string"
@@ -573,11 +619,19 @@ export default function Home() {
             : "Could not translate the lesson. Please try again.",
         );
       }
-      setTranslated({ label: target.label, text: data.translatedText });
+      setTranslated({ label: target.label, text: data.translatedText, code: target.code });
+      if (readAloud) {
+        stopAudio();
+        void speak(result, data.translatedText, target.code);
+      }
     } catch (err) {
+      if (translationRequest.current !== controller) return;
       setError(errorText(err, "Could not translate the lesson. Please try again."));
     } finally {
-      setTranslating(false);
+      if (translationRequest.current === controller) {
+        translationRequest.current = null;
+        setTranslating(false);
+      }
     }
   }
 
@@ -590,10 +644,10 @@ export default function Home() {
       setDone((prev) => (prev.includes(title) ? prev : [...prev, title]));
       // Update learning streak
       setLastScore(1);
-      const today = new Date().toISOString().slice(0, 10);
+      const today = dayStr(0);
       setStreak((prev) => {
         if (lastStudyDate === today) return prev;
-        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        const yesterday = dayStr(-1);
         if (lastStudyDate === yesterday) return prev + 1;
         return 1;
       });
@@ -655,7 +709,9 @@ export default function Home() {
         setTranscribing(true);
         try {
           const form = new FormData();
-          form.append("audio", blob, "voice.webm");
+          const extension = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : blob.type.includes("wav") ? "wav" : "webm";
+          form.append("audio", blob, `voice.${extension}`);
+          form.append("languageCode", lang);
           const res = await fetch("/api/transcribe", { method: "POST", body: form });
           const data = await readJson(res);
           if (!res.ok) {
@@ -991,59 +1047,43 @@ export default function Home() {
   }
 
   function handleVoice(text: string) {
-    const t = text.toLowerCase().trim();
-    const has = (...words: string[]) => words.some((w) => t.includes(w));
-    const justStop = /^(stop|pause|quiet|stop reading|be quiet)[.!]?$/.test(t);
-
-    if (justStop || (has("stop", "pause", "quiet") && (speaking || audioRef.current))) {
-      stopAudio();
-      setVoiceMode(false);
-      return;
-    }
-    if (has("translate", "say it in", "read it in", "in hindi", "in tamil", "in telugu", "in kannada", "in malayalam", "in bengali", "in marathi", "in gujarati", "in odia", "in punjabi")) {
-      const target = LANGUAGES.find((l) => t.includes(l.label.toLowerCase()));
-      if (target) {
-        if (!result) {
-          setError("Ask a lesson first. Then say 'translate to Hindi'.");
-          return;
-        }
-        setVoiceMode(false);
-        void translate(target.code);
+    const intent = parseVoiceIntent(text);
+    setVoiceMode(false);
+    switch (intent.kind) {
+      case "stop":
+        stopAudio();
         return;
-      }
-    }
-    if (has("repeat", "again", "read aloud", "read it", "listen", "say it")) {
-      if (result) {
-        setVoiceMode(false);
-        void speak();
-      } else {
-        setError("Ask a lesson first. Then say 'repeat'.");
-      }
-      return;
-    }
-    if (has("comic")) {
-      if (result) {
+      case "translate":
+      case "readTranslated":
+        if (!result) setError("Ask a lesson first. Then say 'translate to Hindi'.");
+        else void translate(intent.language, intent.kind === "readTranslated");
+        return;
+      case "repeat":
+        if (result) void speak();
+        else setError("Ask a lesson first. Then say 'repeat'.");
+        return;
+      case "comic":
+        if (result) {
+          setView("learn");
+          void makeComic();
+        } else setError("Ask a lesson first. Then say 'draw a comic'.");
+        return;
+      case "recap":
         setView("learn");
-        void makeComic();
-      } else {
-        setError("Ask a lesson first. Then say 'draw a comic'.");
-      }
-      return;
+        void makeRecap(topic.trim() || undefined);
+        return;
+      case "quiz":
+        if (result) void makeQuiz();
+        else setError("Ask a lesson first. Then say 'quiz me'.");
+        return;
+      case "lesson":
+        setTab("lesson");
+        setView("learn");
+        setLearnMode("lesson");
+        setTopic(intent.topic);
+        setVoiceMode(true);
+        return;
     }
-    if (has("notes", "recap")) {
-      setView("learn");
-      void makeRecap(topic.trim() || undefined);
-      return;
-    }
-    if (has("quiz", "test me")) {
-      if (result) void makeQuiz();
-      else setError("Ask a lesson first. Then say 'quiz me'.");
-      return;
-    }
-    // Normal speech: teach the topic, then read the answer aloud
-    setTab("lesson");
-    setTopic(text);
-    setVoiceMode(true);
   }
 
   async function askFollow() {
@@ -1117,17 +1157,14 @@ export default function Home() {
   function practiceReview(index: number) {
     const now = reviewNow;
     if (!now || reviewAnswer !== null) return;
+    setAnsweredReview(now);
     setReviewAnswer(index);
-    const correct = index === now.answerIndex;
-    setReviews((prev) =>
-      prev.flatMap((r) => {
-        if (r.id !== now.id) return [r];
-        if (!correct) return [{ ...r, stage: 0, due: dayStr(1) }];
-        const nextStage = r.stage + 1;
-        if (nextStage >= REVIEW_DAYS.length) return [];
-        return [{ ...r, stage: nextStage, due: dayStr(REVIEW_DAYS[nextStage]) }];
-      }),
-    );
+    setReviews((prev) => rescheduleReview(prev, now, index));
+  }
+
+  function nextReview() {
+    setAnsweredReview(null);
+    setReviewAnswer(null);
   }
 
   async function copyFeedback() {
@@ -1560,6 +1597,9 @@ export default function Home() {
               <div className="translatedBox">
                 <p className="translatedTitle">In {translated.label}</p>
                 <p>{translated.text}</p>
+                <button type="button" className="tinyBtn" onClick={() => speaking ? stopAudio() : speak(result, translated.text, translated.code)}>
+                  {speaking ? "⏹ Stop" : "🔊 Read translation"}
+                </button>
               </div>
             )}
 
@@ -1788,7 +1828,7 @@ export default function Home() {
                       {reviewAnswer === reviewNow.answerIndex ? "✅ Correct! " : "🙂 Not quite. "}
                       {reviewNow.explanation}
                     </p>
-                    <button type="button" className="tinyBtn" onClick={() => setReviewAnswer(null)}>
+                    <button type="button" className="tinyBtn" onClick={nextReview}>
                       Next
                     </button>
                   </div>

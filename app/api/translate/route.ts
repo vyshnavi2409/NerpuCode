@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { guardApiRequest, timedSignal } from "../../lib/api-guard";
+import { isLanguageCode } from "../../lib/voice-intent";
 
 export const runtime = "nodejs";
 
@@ -12,7 +14,6 @@ function fail(message: string, status: number) {
   return NextResponse.json({ error: message }, { status });
 }
 
-const CODE = /^[a-z]{2}-IN$/i;
 
 function upstreamMessage(data: unknown): string {
   if (data && typeof data === "object") {
@@ -39,9 +40,14 @@ export async function POST(req: Request) {
     );
   }
 
+  const blocked = guardApiRequest(req);
+  if (blocked) return blocked;
+
   let body: Body;
   try {
-    body = (await req.json()) as Body;
+    const value: unknown = await req.json();
+    if (!value || typeof value !== "object" || Array.isArray(value)) return fail("Request body must be an object.", 400);
+    body = value as Body;
   } catch {
     return fail("The request was not valid JSON.", 400);
   }
@@ -51,9 +57,10 @@ export async function POST(req: Request) {
 
   const sourceLanguage = String(body.sourceLanguage || "");
   const targetLanguage = String(body.targetLanguage || "");
-  if (!CODE.test(sourceLanguage) || !CODE.test(targetLanguage)) {
+  if (!isLanguageCode(sourceLanguage) || !isLanguageCode(targetLanguage)) {
     return fail("Please pick a valid language.", 400);
   }
+  if (text.length > MAX_CHARS) return fail("This answer is too long to translate in one request. Choose a shorter lesson.", 400);
   if (sourceLanguage === targetLanguage) {
     return fail("Pick a different language to translate into.", 400);
   }
@@ -62,18 +69,20 @@ export async function POST(req: Request) {
   try {
     res = await fetch(TRANSLATE_URL, {
       method: "POST",
+      signal: timedSignal(req),
       headers: {
         "Content-Type": "application/json",
         "api-subscription-key": key,
       },
       body: JSON.stringify({
-        input: text.slice(0, MAX_CHARS),
+        input: text,
         source_language_code: sourceLanguage,
         target_language_code: targetLanguage,
         model: MODEL,
       }),
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") return fail("Sarvam took too long to respond. Please try again.", 504);
     return fail("Could not reach Sarvam. Check your internet connection and try again.", 502);
   }
 
