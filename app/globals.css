@@ -413,13 +413,19 @@ a {
 
 /* Scroll reveal */
 
+/* Progressive enhancement: content stays visible if JS fails to load. */
 .reveal {
+  opacity: 1;
+  transform: none;
+}
+
+.js .reveal {
   opacity: 0;
   transform: translateY(30px);
   transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
 }
 
-.reveal.in {
+.js .reveal.in {
   opacity: 1;
   transform: translateY(0);
 }
@@ -1481,7 +1487,7 @@ select option {
     animation: none;
   }
 
-  .reveal {
+  .js .reveal {
     opacity: 1;
     transform: none;
     transition: none;
@@ -2070,7 +2076,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
+  .js .reveal {
     opacity: 1;
     transform: none;
     transition: none;
@@ -2097,6 +2103,7 @@ body {
   top: 0;
   height: 100vh;
   overflow-y: auto;
+  z-index: 2;
 }
 
 .sidebar .brand {

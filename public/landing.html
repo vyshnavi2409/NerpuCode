@@ -138,14 +138,16 @@ h1 em{font-style:normal;color:inherit;background:none}
 .foot a:hover{color:#fff}
 .footLinks{display:flex;gap:1.5rem}
 
-.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.22,.68,0,1),transform .8s cubic-bezier(.22,.68,0,1);transition-delay:var(--d,0s)}
-.reveal.in{opacity:1;transform:none}
+.reveal{opacity:1;transform:none}
+.js .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.22,.68,0,1),transform .8s cubic-bezier(.22,.68,0,1);transition-delay:var(--d,0s)}
+.js .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .animate-fade-rise,.animate-fade-rise-delay,.animate-fade-rise-delay-2,.animate-fade-rise-delay-3,.scrollCue i{animation:none}
-  .reveal{opacity:1;transform:none;transition:none}
+  .js .reveal{opacity:1;transform:none;transition:none}
 }
 </style>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 
