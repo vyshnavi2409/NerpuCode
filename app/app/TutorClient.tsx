@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LANGUAGES, isLanguageCode, parseVoiceIntent } from "../lib/voice-intent";
 import { dayStr, rescheduleReview } from "../lib/review-state";
+import StudyLab from "./StudyLab";
 
 type Tab = "lesson" | "explain" | "playground";
 
@@ -152,7 +153,7 @@ export default function Home() {
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [voiceMode, setVoiceMode] = useState(false);
-  const [view, setView] = useState<"dashboard" | "learn" | "comic" | "notes">("learn");
+  const [view, setView] = useState<"dashboard" | "learn" | "comic" | "notes" | "study">("learn");
   const [speaking, setSpeaking] = useState(false);
   const [targetLang, setTargetLang] = useState("en-IN");
   const [translating, setTranslating] = useState(false);
@@ -1211,6 +1212,9 @@ export default function Home() {
           <button type="button" className={view === "learn" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => setView("learn")}>
             📚 Learn
           </button>
+          <button type="button" className={view === "study" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => { stopAudio(); setView("study"); }}>
+            ⚔ DSA Quest &amp; Study Lab
+          </button>
           <button type="button" className={view === "comic" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => setView("comic")}>
             🎨 Comic
           </button>
@@ -1293,6 +1297,8 @@ export default function Home() {
           You are offline. Saved lessons and the last answer still work. New lessons need internet.
         </p>
       )}
+
+      {view === "study" && <StudyLab lesson={result} initialLanguage={lang} />}
 
       {view === "learn" && (
       <section className="appSection" id="learn">

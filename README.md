@@ -29,7 +29,22 @@ Built for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) — Track 4: 
 
 ## Sarvam AI products used
 
-NerpuCode uses 4 Sarvam products: Sarvam chat (Sarvam 105B) for lessons, Saaras v4 for speech to text, Bulbul v4 Flash for text to speech, and Sarvam Translate.
+NerpuCode's core tutor uses four Sarvam products (Sarvam 105B, Saaras v4, Bulbul v4 Flash, Sarvam Translate). The new DSA Quest & Study Lab adds four more genuine integrations:
+
+| Product | User-facing role | Route |
+| --- | --- | --- |
+| Sarvam 105B | Multilingual tutor, lessons, comics and quizzes | `/api/lesson` |
+| Saaras v4 | Speech-to-text for questions | `/api/transcribe` |
+| Bulbul v4 Flash | Read lessons and translations aloud | `/api/speak` |
+| Sarvam Translate | Convert a lesson to another Indian language | `/api/translate` |
+| Sarvam Dictate | Clean up the learner's spoken explanation | `/api/study-dictate` |
+| Sarvam Prism | Formative assessment of conceptual understanding and examples | `/api/study-assess` |
+| Token Factory (GLM-5.3 Flash) | Debugging coach and practice guides | `/api/study-coach` |
+| Document AI (Sarvam Vision) | Read a single photo of handwritten/printed notes; user can review extracted text | `/api/study-document` |
+
+### DSA Quest & Study Lab
+
+Inspired by ByteQuest DSA's game-based learning concept, the first quest teaches duplicate detection with a visual hash-set dry run and a short battle quiz. The user can earn 100 XP in local browser storage, then explain their approach aloud using Dictate and receive formative Prism feedback. The Study Lab also has a code coach powered by GLM-5.3 Flash through Token Factory and a one-page note photo reader using Document AI. Read or edit extracted notes before creating a practice guide. A signed, expiring job token prevents arbitrary Document AI job lookups; the browser never receives the Sarvam API key. Only actual successful live API calls should be claimed as working integrations in the hackathon submission.
 
 ---
 
@@ -56,7 +71,11 @@ Browser (Next.js tutor, local progress)
    ├─ /api/transcribe → Saaras v4 → topic
    ├─ /api/lesson     → Sarvam 105B → lesson/quiz/comic/recap
    ├─ /api/speak      → Bulbul v4 Flash → audio
-   └─ /api/translate  → Sarvam Translate → translated lesson
+   ├─ /api/translate  → Sarvam Translate → translated lesson
+   ├─ /api/study-dictate → Dictate → teach-back text
+   ├─ /api/study-assess  → Prism → formative feedback
+   ├─ /api/study-coach   → Token Factory → code hints / study guide
+   └─ /api/study-document → Document AI → editable OCR notes
 ```
 
 The API key stays on the server. Requests have a 30-second abort signal, bounded lesson output, and a configurable per-process rate limit. For production, enable a platform-level rate limit as well and monitor your Sarvam usage; the local in-memory limiter alone is not a global protection across workers.

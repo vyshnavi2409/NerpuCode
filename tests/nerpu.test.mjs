@@ -37,3 +37,35 @@ test("per-instance cap blocks further requests and oversized bodies", () => {
   delete process.env.SARVAM_REQUESTS_PER_MINUTE;
   delete globalThis.__nerpuApiRateWindow;
 });
+
+import { assessmentFromResponse, readNotesFromDocument, dictateResult } from "../app/lib/study-products.ts";
+import { signJob, verifyJob } from "../app/lib/document-token.ts";
+
+test("Prism feedback is validated and uncertainty is explicit", () => {
+  const got = assessmentFromResponse({ answers: { understanding: { probabilities: { "0": 0.1, "1": 0.2, "2": 0.7 } }, transfer: { noul: 0.8 } } });
+  assert.match(got.level, /^Strong/);
+  assert.equal(got.transfer, true);
+  const uncertain = assessmentFromResponse({ answers: { understanding: { probabilities: { "0": 0.33, "1": 0.35, "2": 0.32 } }} });
+  assert.match(uncertain.level, /^Uncertain/);
+  assert.equal(assessmentFromResponse({answers:{understanding:{probabilities:{"0": "bad"}}}}), null);
+});
+
+test("Dictate raw and cleaned text stay distinct, and degraded mode is visible", () => {
+  assert.deepEqual(dictateResult({text: "I use a set.", transcript: "Um I use a set.", degraded: null}), {text: "I use a set.", transcript: "Um I use a set.", degraded: false});
+  assert.equal(dictateResult({text: "raw", degraded: "timeout"}).degraded, true);
+  assert.equal(dictateResult({text: ""}), null);
+});
+
+test("Document AI extracts text in reading order, not arbitrary fields", () => {
+  assert.equal(readNotesFromDocument({documents:[{pages:[{blocks:[{reading_order:2,text:"Second"},{reading_order:1,text:"First"}]}]}]}), "First\nSecond");
+  assert.equal(readNotesFromDocument({job_id:"ignored"}), "");
+  assert.equal(readNotesFromDocument({documents:[{pages:[{blocks:[{text:"x".repeat(10000)}]}]}]}).length, 8000);
+});
+
+test("document job token rejects modification, wrong key and expiry", () => {
+  const token = signJob("job-12345678", "test-key", 1000);
+  assert.equal(verifyJob(token, "test-key", 1001), "job-12345678");
+  assert.equal(verifyJob(token.replace("job-12345678", "job-abcdefgh"), "test-key", 1001), null);
+  assert.equal(verifyJob(token, "wrong-key", 1001), null);
+  assert.equal(verifyJob(token, "test-key", 1000 + 900000), null);
+});
