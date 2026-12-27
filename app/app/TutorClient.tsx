@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { LANGUAGES, isLanguageCode, parseVoiceIntent } from "../lib/voice-intent";
 import { dayStr, rescheduleReview } from "../lib/review-state";
 import StudyLab from "./StudyLab";
+import { hasDistinctQuizOptions } from "../lib/quiz-options";
 
 type Tab = "lesson" | "explain" | "playground";
 
@@ -182,6 +183,7 @@ export default function Home() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const speechRequest = useRef<AbortController | null>(null);
   const lessonRequest = useRef<AbortController | null>(null);
+  const lastLessonTopic = useRef("");
   const translationRequest = useRef<AbortController | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -262,10 +264,10 @@ export default function Home() {
           setTargetLang(saved.lang === "en-IN" ? "hi-IN" : "en-IN");
           if (typeof saved.topic === "string") setTopic(saved.topic);
           if (saved.tab === "lesson" || saved.tab === "explain" || saved.tab === "playground") setTab(saved.tab);
-          if (saved.result) setResult(saved.result);
+          if (saved.result) setResult({ ...saved.result, quiz: saved.result.quiz && hasDistinctQuizOptions(saved.result.quiz.options) ? saved.result.quiz : null });
           if (saved.comic) setComic(saved.comic);
           if (saved.recap) setRecap(saved.recap);
-          if (typeof saved.selected === "number") setSelected(saved.selected);
+          if (typeof saved.selected === "number" && saved.result?.quiz && hasDistinctQuizOptions(saved.result.quiz.options)) setSelected(saved.selected);
         }
       }
     } catch {
@@ -419,6 +421,7 @@ export default function Home() {
     translationRequest.current = null;
     setLoading(false);
     setTranslating(false);
+    lastLessonTopic.current = "";
     setResult(null);
     setSelected(null);
     setTranslated(null);
@@ -477,6 +480,7 @@ export default function Home() {
         lesson: typeof data.lesson === "string" ? data.lesson : "",
         quiz,
       };
+      lastLessonTopic.current = cleanTopic;
       setResult(next);
       if (learnMode === "comic") {
         void makeComic(next);
@@ -807,6 +811,7 @@ export default function Home() {
         title: typeof data.title === "string" && data.title ? data.title : from.title,
         panels,
       });
+      setView("comic");
     } catch (err) {
       setError(errorText(err, "Could not draw the comic. Please try again."));
     } finally {
@@ -869,6 +874,7 @@ export default function Home() {
         sections,
         remember: typeof data.remember === "string" ? data.remember : "",
       });
+      setView("notes");
     } catch (err) {
       setError(errorText(err, "Could not write the notes. Please try again."));
     } finally {
@@ -1191,10 +1197,16 @@ export default function Home() {
   function teachByMode() {
     if (learnMode === "recap") {
       void makeRecap(topic.trim() || undefined);
+    } else if (learnMode === "comic" && result && topic.trim() === lastLessonTopic.current) {
+      void makeComic();
     } else {
       void teach();
     }
   }
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [view]);
 
   const busy = loading || transcribing;
 
@@ -1209,72 +1221,21 @@ export default function Home() {
           <button type="button" className={view === "dashboard" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => setView("dashboard")}>
             📊 Dashboard
           </button>
-          <button type="button" className={view === "learn" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => setView("learn")}>
+          <button type="button" className={view === "learn" || view === "comic" || view === "notes" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => { stopAudio(); setView("learn"); }}>
             📚 Learn
           </button>
           <button type="button" className={view === "study" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => { stopAudio(); setView("study"); }}>
             ⚔ DSA Quest &amp; Study Lab
           </button>
-          <button type="button" className={view === "comic" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => setView("comic")}>
-            🎨 Comic
-          </button>
-          <button type="button" className={view === "notes" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => setView("notes")}>
-            ✍️ Notes
-          </button>
         </nav>
-        <div className="sideGroup" role="group" aria-label="How do you want to learn?">
-          <p className="sideGroupTitle">Learn a topic as</p>
-          <button
-            type="button"
-            className={view === "learn" && learnMode === "lesson" ? "sideSubItem sideSubActive" : "sideSubItem"}
-            onClick={() => { setLearnMode("lesson"); setView("learn"); }}
-          >
-            📖 Lesson
-          </button>
-          <button
-            type="button"
-            className={view === "learn" && learnMode === "comic" ? "sideSubItem sideSubActive" : "sideSubItem"}
-            onClick={() => { setLearnMode("comic"); setView("learn"); }}
-          >
-            🎨 Comic
-          </button>
-          <button
-            type="button"
-            className={view === "learn" && learnMode === "recap" ? "sideSubItem sideSubActive" : "sideSubItem"}
-            onClick={() => { setLearnMode("recap"); setView("learn"); }}
-          >
-            ✍️ Handwritten notes
-          </button>
-        </div>
         {streak > 0 && (
           <p className="sideStreak">🔥 {streak} day streak</p>
         )}
       </aside>
       <main className="page">
-      <div className="bg" aria-hidden="true">
-        <video
-          className="bgVideo"
-          autoPlay
-          loop
-          muted
-          playsInline
-          src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260314_131748_f2ca2a28-fed7-44c8-b9a9-bd9acdd5ec31.mp4"
-        />
-        <span className="grain" />
-      </div>
-
-      <header className="nav">
-        <a className="brand" href="/landing.html">
-          <span className="mark" aria-hidden="true">
-            N
-          </span>
-          <span className="brandName">NerpuCode</span>
-        </a>
-        <nav className="navLinks" aria-label="Site">
-          <a href="/landing.html">Home</a>
-          <a href="/landing.html#topics">Topics</a>
-          <a href="/landing.html#how">How it works</a>
-        </nav>
+      <div className="bg workspaceBg" aria-hidden="true" />
+      <header className="nav workspaceNav">
+        <span className="workspaceLocation">{view === "dashboard" ? "Dashboard" : view === "study" ? "DSA Quest & Study Lab" : view === "comic" ? "Learn / Comic" : view === "notes" ? "Learn / Notes" : "Learn"}</span>
         <div className="navRight">
           <button
             type="button"
@@ -1306,11 +1267,10 @@ export default function Home() {
           <div>
             <p className="kicker">The tutor</p>
             <h1 className="sectionTitle">
-              Start a <em>lesson.</em>
+              Learn in <em>your language.</em>
             </h1>
             <p className="appLead">
-              Pick a topic, or speak it out loud in your language. You get a lesson, a comic or
-              handwritten notes, and you can hear it back.
+              Ask a question, choose a format, and learn at your own pace.
             </p>
           </div>
           <div className="langPicker">
@@ -1382,6 +1342,16 @@ export default function Home() {
               <label className="fieldLabel" htmlFor="topic">
                 What do you want to learn today?
               </label>
+              <textarea
+                id="topic"
+                className="textarea"
+                rows={2}
+                placeholder="For example: Explain APIs simply"
+                value={topic}
+                onChange={(event) => setTopic(event.target.value)}
+              />
+              <details className="topicSuggestions">
+                <summary>Need an idea? Browse suggested topics</summary>
               <div className="chips">
                 {CHIPS.map((chip) => (
                   <button
@@ -1395,11 +1365,13 @@ export default function Home() {
                   </button>
                 ))}
               </div>
+              </details>
               <p className="fieldLabel">How do you want to learn?</p>
               <div className="modeTabs" role="group" aria-label="How do you want to learn?">
                 <button
                   type="button"
                   className={learnMode === "lesson" ? "modeTab modeTabActive" : "modeTab"}
+                  aria-pressed={learnMode === "lesson"}
                   onClick={() => chooseMode("lesson")}
                   disabled={busy || comicLoading || recapLoading}
                 >
@@ -1408,6 +1380,7 @@ export default function Home() {
                 <button
                   type="button"
                   className={learnMode === "comic" ? "modeTab modeTabActive" : "modeTab"}
+                  aria-pressed={learnMode === "comic"}
                   onClick={() => chooseMode("comic")}
                   disabled={busy || comicLoading || recapLoading}
                 >
@@ -1416,20 +1389,13 @@ export default function Home() {
                 <button
                   type="button"
                   className={learnMode === "recap" ? "modeTab modeTabActive" : "modeTab"}
+                  aria-pressed={learnMode === "recap"}
                   onClick={() => chooseMode("recap")}
                   disabled={busy || comicLoading || recapLoading}
                 >
                   ✍️ Handwritten notes
                 </button>
               </div>
-              <textarea
-                id="topic"
-                className="textarea"
-                rows={2}
-                placeholder="For example: Explain APIs simply"
-                value={topic}
-                onChange={(event) => setTopic(event.target.value)}
-              />
               <div className="actionsRow">
                 <button
                   type="button"
@@ -1557,7 +1523,7 @@ export default function Home() {
         </div>
 
         {result && (
-          <section className="card">
+          <section className="card lessonCard" aria-label="Lesson result">
             <div className="cardHead">
               <h2 className="cardTitle">
                 <span className="titleAvatar" aria-hidden="true">
@@ -1573,7 +1539,7 @@ export default function Home() {
                 {speaking ? "⏹ Stop" : "🔊 Read aloud"}
               </button>
             </div>
-            <p className="lessonText">{result.lesson}</p>
+            <div className="lessonText">{result.lesson.split(/\n{2,}/).filter(Boolean).map((paragraph, i) => <p key={i}>{paragraph}</p>)}</div>
 
             <div className="translateRow">
               <span className="translateLabel">Also show this lesson in</span>
@@ -1709,48 +1675,12 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="moreWays">
-              <p className="moreTitle">More ways to learn this</p>
-              <div className="moreBtns">
-                <button
-                  type="button"
-                  className="modeBtn comicBtn"
-                  onClick={() => makeComic()}
-                  disabled={comicLoading}
-                >
-                  {comicLoading ? "Drawing your comic…" : "🎨 Learn as a comic"}
-                </button>
-                <button
-                  type="button"
-                  className="modeBtn recapBtn"
-                  onClick={() => makeRecap()}
-                  disabled={recapLoading}
-                >
-                  {recapLoading ? "Writing your notes…" : "✍️ Handwritten notes"}
-                </button>
-              </div>
-            </div>
           </section>
         )}
 
         {streak > 0 && (
           <p className="progress streakLine">
             🔥 <strong>{streak}</strong> day{streak === 1 ? "" : "s"} streak — keep it going!
-          </p>
-        )}
-
-        {done.length > 0 && (
-          <p className="progress">
-            <strong>{done.length}</strong> {done.length === 1 ? "topic" : "topics"} done:{" "}
-            {done.join(", ")}{" "}
-            <button
-              type="button"
-              className="linkBtn recapLink"
-              onClick={() => makeRecap()}
-              disabled={recapLoading}
-            >
-              {recapLoading ? "Writing…" : "✍️ Handwritten notes"}
-            </button>
           </p>
         )}
 
@@ -1847,6 +1777,13 @@ export default function Home() {
                 </p>
               )
             )}
+            {(comic || recap) && <div className="savedMaterials">
+              <p className="followTitle">Recent learning materials</p>
+              <div className="actionsRow">
+                {comic && <button type="button" className="tinyBtn" onClick={() => setView("comic")}>Open last comic</button>}
+                {recap && <button type="button" className="tinyBtn" onClick={() => setView("notes")}>Open last notes</button>}
+              </div>
+            </div>}
             <div className="actionsRow">
               <button type="button" className="primaryBtn" onClick={() => setView("learn")}>
                 Continue learning
@@ -1860,7 +1797,7 @@ export default function Home() {
         <section className="comic">
           <div className="comicHead">
             <h2 className="comicTitle">{comic.title}</h2>
-            <button type="button" className="tinyBtn" onClick={() => setComic(null)}>Close</button>
+            <button type="button" className="tinyBtn" onClick={() => setView("learn")}>Back to Learn</button>
           </div>
           <div className="comicGrid">
             {comic.panels.map((panel, i) => (
@@ -1907,7 +1844,7 @@ export default function Home() {
             <h2 className="recapTitle">{recap.title}</h2>
             <div className="recapBtns">
               <button type="button" className="downloadBtn" onClick={downloadNotes}>⬇️ Download notes</button>
-              <button type="button" className="tinyBtn" onClick={() => setRecap(null)}>Close</button>
+              <button type="button" className="tinyBtn" onClick={() => setView("learn")}>Back to Learn</button>
             </div>
           </div>
           <div className="recapBody">

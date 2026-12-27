@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { guardApiRequest, timedSignal } from "../../lib/api-guard";
+import { hasDistinctQuizOptions } from "../../lib/quiz-options";
 
 export const runtime = "nodejs";
 
@@ -120,9 +121,8 @@ function toQuiz(value: unknown): Quiz | null {
   if (!value || typeof value !== "object") return null;
   const q = value as Record<string, unknown>;
   if (typeof q.question !== "string" || !q.question.trim()) return null;
-  if (!Array.isArray(q.options) || q.options.length !== 4) return null;
-  const options = q.options.map((o) => String(o).trim());
-  if (options.some((o) => !o)) return null;
+  if (!hasDistinctQuizOptions(q.options)) return null;
+  const options = q.options.map(o => o.trim());
   const answerIndex = Number(q.answerIndex);
   if (!Number.isInteger(answerIndex) || answerIndex < 0 || answerIndex >= 4) return null;
   const explanation = typeof q.explanation === "string" ? q.explanation.trim() : "";
@@ -311,7 +311,7 @@ export async function POST(req: Request) {
       `You make one multiple-choice question that checks if the student understood the lesson. ` +
       `Shape: {"quiz": {"question": string, "options": [4 strings], "answerIndex": number, "explanation": string}}. ` +
       `The question must test the main idea, not a small detail. ` +
-      `Give exactly 4 short options. Only one option is correct. "answerIndex" is the 0-based index of the correct option. ` +
+      `Give exactly 4 short, distinct options. Never repeat an option. Only one option is correct. "answerIndex" is the 0-based index of the correct option. ` +
       `"explanation" is one short sentence that says why the answer is right.`;
     userMessage = `Topic: ${topic || "the lesson"}\nLesson:\n${lessonText}`;
     temperature = 0.5;
@@ -319,7 +319,7 @@ export async function POST(req: Request) {
     system =
       `You are NerpuCode, a warm and patient teacher of AI and full-stack web development. ` +
       `Reply in ${language} only. Use very simple words and short sentences. ` +
-      `Keep each lesson under 150 words. Use one small real-life example. ` +
+      `Use 3 short paragraphs separated by blank lines: explain the concept, give a small real-life example, then give a practical coding tip. Keep under 150 words. Preserve common English programming terms where translating them would confuse a beginner. Any quiz must have four distinct options. ` +
       (lastScore === 0
         ? `The student got the last quiz wrong. Make this lesson simpler and re-explain the basics. `
         : lastScore === 1

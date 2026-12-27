@@ -69,3 +69,12 @@ test("document job token rejects modification, wrong key and expiry", () => {
   assert.equal(verifyJob(token, "wrong-key", 1001), null);
   assert.equal(verifyJob(token, "test-key", 1000 + 900000), null);
 });
+
+import { hasDistinctQuizOptions } from "../app/lib/quiz-options.ts";
+test("quiz options must be distinct, nonempty strings", () => {
+  assert.equal(hasDistinctQuizOptions(["Frontend", "Backend", "Database", "Browser"]), true);
+  assert.equal(hasDistinctQuizOptions(["Front end", " front   END ", "Database", "Browser"]), false);
+  assert.equal(hasDistinctQuizOptions(["A", "B", "C", ""]), false);
+  assert.equal(hasDistinctQuizOptions(["A", "B", "C", 4]), false);
+  assert.equal(hasDistinctQuizOptions(["అవును", "కాదు", "అవును", "తెలియదు"]), false);
+});

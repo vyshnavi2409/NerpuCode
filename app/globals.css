@@ -2351,3 +2351,33 @@ body {
   color: #ffe384;
   font-size: 13.5px;
 }
+
+/* A focused, readable learning workspace; no distracting moving background. */
+.appLayout .workspaceBg { background: radial-gradient(ellipse at top right, #1b2944 0, #101828 52%, #0c1220 100%); }
+.appLayout .workspaceBg::after { display: none; }
+.appLayout .page { flex: 1; min-width: 0; width: 100%; max-width: 78rem; }
+.workspaceNav { border-bottom: 1px solid rgba(255,255,255,.09); padding: 1rem 0; }
+.workspaceLocation { color: #b8c5dc; font-size: .9rem; font-weight: 600; }
+.appLayout .sidebar { background: #111827; }
+.appLayout .panel, .appLayout .card { background: #162235; border: 1px solid #34435a; box-shadow: 0 12px 28px #050b1433; border-radius: 18px; }
+.appLayout .appHead { align-items: flex-start; margin-bottom: 1.4rem; }
+.appLayout .sectionTitle { font-family: var(--serif); font-size: clamp(1.8rem,3vw,2.65rem); font-weight: 650; line-height: 1.2; }
+.appLayout .sectionTitle em { color: #a5b4fc; }
+.appLayout .cardTitle { font-family: var(--serif); font-size: clamp(1.35rem,2.5vw,1.9rem); font-weight: 600; line-height: 1.4; }
+.appLayout .appLead, .appLayout .fieldLabel, .appLayout .langLabel { color: #c4cde0; }
+.appLayout .fieldLabel, .appLayout .langLabel { letter-spacing: .04em; text-transform: none; font-size: .9rem; }
+.topicSuggestions { margin: .6rem 0 1.15rem; color: #c4cde0; font-size: .9rem; }
+.topicSuggestions summary { cursor: pointer; width: fit-content; }
+.topicSuggestions .chips { margin-top: .75rem; }
+.appLayout .lessonText { max-width: 76ch; color: #edf2fc; line-height: 1.9; font-size: 1.06rem; }
+.lessonText p { margin: 0 0 1em; }
+.lessonText p:last-child { margin-bottom: 0; }
+.savedMaterials { margin-top: 1.1rem; padding: 1rem; border: 1px solid #34435a; border-radius: 12px; }
+.appLayout :is(button, a, select, input, textarea, summary):focus-visible { outline: 2px solid #a5b4fc; outline-offset: 3px; }
+@media (max-width: 768px) {
+  .appLayout .page { padding-inline: 1rem; }
+  .workspaceNav { flex-wrap: wrap; gap: .65rem; }
+  .appLayout .sidebar { gap: .65rem; }
+  .appLayout .sideNav { width: 100%; }
+  .appLayout .lessonText { font-size: 1rem; }
+}
