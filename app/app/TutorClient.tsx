@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type Tab = "lesson" | "explain";
+type Tab = "lesson" | "explain" | "playground";
 
 type Quiz = {
   question: string;
@@ -28,6 +28,52 @@ type Comic = { title: string; panels: ComicPanel[] };
 type RecapSection = { topic: string; points: string[] };
 
 type Recap = { title: string; intro: string; sections: RecapSection[]; remember: string };
+
+type FollowUp = { q: string; a: string };
+
+type ReviewItem = {
+  id: string;
+  topic: string;
+  question: string;
+  options: string[];
+  answerIndex: number;
+  explanation: string;
+  due: string;
+  stage: number;
+};
+
+const AVATARS = [
+  { id: "nova", name: "Nova", emoji: "🤖" },
+  { id: "riya", name: "Riya", emoji: "🧑‍🎓" },
+  { id: "guru", name: "Guru", emoji: "🦉" },
+  { id: "mitra", name: "Mitra", emoji: "🌟" },
+];
+
+const REVIEW_KEY = "nerpucode-review";
+const AVATAR_KEY = "nerpucode-avatar";
+const CACHE_KEY = "nerpucode-cache";
+const REVIEW_DAYS = [1, 3, 7];
+
+const PLAY_START = `<!doctype html>
+<html>
+<body style="font-family: sans-serif; padding: 16px">
+  <h1>Hello, NerpuCode!</h1>
+  <button onclick="sayHello()">Click me</button>
+  <p id="out"></p>
+  <script>
+    function sayHello() {
+      document.getElementById("out").textContent = "You clicked the button!";
+    }
+  </script>
+</body>
+</html>`;
+
+const VOICE_HELP =
+  "Voice commands: “repeat”, “stop”, “translate to Hindi”, “draw a comic”, “quiz me”, “write my notes”.";
+
+function dayStr(offset = 0): string {
+  return new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
+}
 
 const ART: Record<string, string> = {
   robot: "🤖",
@@ -131,6 +177,21 @@ export default function Home() {
   const [comicLoading, setComicLoading] = useState(false);
   const [recap, setRecap] = useState<Recap | null>(null);
   const [recapLoading, setRecapLoading] = useState(false);
+  const [followups, setFollowups] = useState<FollowUp[]>([]);
+  const [followInput, setFollowInput] = useState("");
+  const [followLoading, setFollowLoading] = useState(false);
+  const [quizLoading, setQuizLoading] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [fbUnderstood, setFbUnderstood] = useState("");
+  const [fbVoice, setFbVoice] = useState("");
+  const [fbMore, setFbMore] = useState("");
+  const [fbMsg, setFbMsg] = useState("");
+  const [avatar, setAvatar] = useState("nova");
+  const [reviews, setReviews] = useState<ReviewItem[]>([]);
+  const [reviewAnswer, setReviewAnswer] = useState<number | null>(null);
+  const [playCode, setPlayCode] = useState(PLAY_START);
+  const [playDoc, setPlayDoc] = useState("");
+  const [online, setOnline] = useState(true);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -139,6 +200,9 @@ export default function Home() {
 
   const currentLang = LANGUAGES.find((l) => l.code === lang) ?? LANGUAGES[0];
   const otherLangs = LANGUAGES.filter((l) => l.code !== lang);
+  const currentAvatar = AVATARS.find((a) => a.id === avatar) ?? AVATARS[0];
+  const dueReviews = reviews.filter((r) => r.due <= dayStr(0));
+  const reviewNow = dueReviews[0] ?? null;
 
   useEffect(() => {
     try {
@@ -170,6 +234,75 @@ export default function Home() {
       // ignore bad storage data
     }
     setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    try {
+      const a = localStorage.getItem(AVATAR_KEY);
+      if (a && AVATARS.some((x) => x.id === a)) setAvatar(a);
+      const r = localStorage.getItem(REVIEW_KEY);
+      if (r) {
+        const parsed: unknown = JSON.parse(r);
+        if (Array.isArray(parsed)) {
+          setReviews(
+            parsed.filter(
+              (x): x is ReviewItem =>
+                !!x &&
+                typeof x === "object" &&
+                typeof (x as ReviewItem).question === "string" &&
+                Array.isArray((x as ReviewItem).options) &&
+                typeof (x as ReviewItem).due === "string",
+            ),
+          );
+        }
+      }
+      const c = localStorage.getItem(CACHE_KEY);
+      if (c) {
+        const saved = JSON.parse(c) as {
+          result?: LessonResult | null;
+          comic?: Comic | null;
+          recap?: Recap | null;
+        };
+        if (saved.result) setResult(saved.result);
+        if (saved.comic) setComic(saved.comic);
+        if (saved.recap) setRecap(saved.recap);
+      }
+    } catch {
+      // ignore bad storage data
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(AVATAR_KEY, avatar);
+    } catch {}
+  }, [avatar]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(REVIEW_KEY, JSON.stringify(reviews));
+    } catch {}
+  }, [reviews]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ result, comic, recap }));
+    } catch {}
+  }, [result, comic, recap]);
+
+  useEffect(() => {
+    setOnline(navigator.onLine);
+    const goOnline = () => setOnline(true);
+    const goOffline = () => setOnline(false);
+    window.addEventListener("online", goOnline);
+    window.addEventListener("offline", goOffline);
+    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+    return () => {
+      window.removeEventListener("online", goOnline);
+      window.removeEventListener("offline", goOffline);
+    };
   }, []);
 
   useEffect(() => {
@@ -276,6 +409,8 @@ export default function Home() {
     setTranslated(null);
     setComic(null);
     setRecap(null);
+    setFollowups([]);
+    setFollowInput("");
     setError("");
   }
 
@@ -286,7 +421,7 @@ export default function Home() {
   }
 
   function changeTab(next: Tab) {
-    resetResult();
+    if (next !== "playground") resetResult();
     setTab(next);
   }
 
@@ -371,7 +506,7 @@ export default function Home() {
     }
   }
 
-  async function speak(target?: LessonResult | null) {
+  async function speak(target?: LessonResult | null, textOverride?: string) {
     const r = target ?? result;
     if (!r || speaking) return;
     setError("");
@@ -380,7 +515,7 @@ export default function Home() {
       const res = await fetch("/api/speak", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: r.lesson, languageCode: lang }),
+        body: JSON.stringify({ text: textOverride ?? r.lesson, languageCode: lang }),
       });
       const data = await readJson(res);
       if (!res.ok || typeof data.audio !== "string") {
@@ -408,10 +543,16 @@ export default function Home() {
     }
   }
 
-  async function translate() {
+  async function translate(override?: string) {
     if (!result || translating) return;
-    const target = LANGUAGES.find((l) => l.code === targetLang);
+    const code = override ?? targetLang;
+    const target = LANGUAGES.find((l) => l.code === code);
     if (!target) return;
+    if (code === lang) {
+      setError(`The lesson is already in ${target.label}.`);
+      return;
+    }
+    setTargetLang(code);
     setError("");
     setTranslating(true);
     try {
@@ -421,7 +562,7 @@ export default function Home() {
         body: JSON.stringify({
           text: result.lesson,
           sourceLanguage: lang,
-          targetLanguage: targetLang,
+          targetLanguage: code,
         }),
       });
       const data = await readJson(res);
@@ -441,9 +582,10 @@ export default function Home() {
   }
 
   function pick(index: number) {
-    if (!result?.quiz || selected !== null) return;
+    const quiz = result?.quiz;
+    if (!quiz || !result || selected !== null) return;
     setSelected(index);
-    if (index === result.quiz.answerIndex) {
+    if (index === quiz.answerIndex) {
       const title = result.title;
       setDone((prev) => (prev.includes(title) ? prev : [...prev, title]));
       // Update learning streak
@@ -457,8 +599,23 @@ export default function Home() {
       });
       setLastStudyDate(today);
     } else {
-      // Wrong answer - lower difficulty next time
+      // Wrong answer - lower difficulty next time and save for spaced review
       setLastScore(0);
+      const id = quiz.question.slice(0, 120);
+      const topicName = result.title;
+      setReviews((prev) => [
+        ...prev.filter((r) => r.id !== id),
+        {
+          id,
+          topic: topicName,
+          question: quiz.question,
+          options: quiz.options,
+          answerIndex: quiz.answerIndex,
+          explanation: quiz.explanation,
+          due: dayStr(1),
+          stage: 0,
+        },
+      ]);
     }
   }
 
@@ -513,10 +670,8 @@ export default function Home() {
             setError("No words were heard. Please try again, a little louder and closer.");
             return;
           }
-          setTab("lesson");
-          setTopic(text);
-          // Voice-to-voice loop: auto-teach and auto-speak
-          setVoiceMode(true);
+          // Voice commands first, then normal voice-to-voice loop
+          handleVoice(text);
         } catch (err) {
           setError(errorText(err, "Could not understand the voice. Please try again."));
         } finally {
@@ -835,6 +990,161 @@ export default function Home() {
     }, "image/png");
   }
 
+  function handleVoice(text: string) {
+    const t = text.toLowerCase().trim();
+    const has = (...words: string[]) => words.some((w) => t.includes(w));
+    const justStop = /^(stop|pause|quiet|stop reading|be quiet)[.!]?$/.test(t);
+
+    if (justStop || (has("stop", "pause", "quiet") && (speaking || audioRef.current))) {
+      stopAudio();
+      setVoiceMode(false);
+      return;
+    }
+    if (has("translate", "say it in", "read it in", "in hindi", "in tamil", "in telugu", "in kannada", "in malayalam", "in bengali", "in marathi", "in gujarati", "in odia", "in punjabi")) {
+      const target = LANGUAGES.find((l) => t.includes(l.label.toLowerCase()));
+      if (target) {
+        if (!result) {
+          setError("Ask a lesson first. Then say 'translate to Hindi'.");
+          return;
+        }
+        setVoiceMode(false);
+        void translate(target.code);
+        return;
+      }
+    }
+    if (has("repeat", "again", "read aloud", "read it", "listen", "say it")) {
+      if (result) {
+        setVoiceMode(false);
+        void speak();
+      } else {
+        setError("Ask a lesson first. Then say 'repeat'.");
+      }
+      return;
+    }
+    if (has("comic")) {
+      if (result) {
+        setView("learn");
+        void makeComic();
+      } else {
+        setError("Ask a lesson first. Then say 'draw a comic'.");
+      }
+      return;
+    }
+    if (has("notes", "recap")) {
+      setView("learn");
+      void makeRecap(topic.trim() || undefined);
+      return;
+    }
+    if (has("quiz", "test me")) {
+      if (result) void makeQuiz();
+      else setError("Ask a lesson first. Then say 'quiz me'.");
+      return;
+    }
+    // Normal speech: teach the topic, then read the answer aloud
+    setTab("lesson");
+    setTopic(text);
+    setVoiceMode(true);
+  }
+
+  async function askFollow() {
+    const q = followInput.trim();
+    const r = result;
+    if (!q || !r || followLoading) return;
+    setError("");
+    setFollowLoading(true);
+    try {
+      const res = await fetch("/api/lesson", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "followup",
+          language: `${currentLang.label} (${currentLang.code})`,
+          topic: r.title,
+          lesson: r.lesson,
+          question: q,
+        }),
+      });
+      const data = await readJson(res);
+      if (!res.ok) {
+        throw new Error(
+          typeof data.error === "string" ? data.error : "Could not answer your question. Please try again.",
+        );
+      }
+      const answer = typeof data.answer === "string" ? data.answer.trim() : "";
+      if (!answer) throw new Error("Sarvam sent an empty answer. Please try again.");
+      setFollowups((prev) => [...prev, { q, a: answer }]);
+      setFollowInput("");
+    } catch (err) {
+      setError(errorText(err, "Could not answer your question. Please try again."));
+    } finally {
+      setFollowLoading(false);
+    }
+  }
+
+  async function makeQuiz() {
+    const r = result;
+    if (!r || quizLoading) return;
+    setError("");
+    setQuizLoading(true);
+    try {
+      const res = await fetch("/api/lesson", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "quiz",
+          language: `${currentLang.label} (${currentLang.code})`,
+          topic: r.title,
+          lesson: r.lesson,
+        }),
+      });
+      const data = await readJson(res);
+      if (!res.ok) {
+        throw new Error(
+          typeof data.error === "string" ? data.error : "Could not make a quiz. Please try again.",
+        );
+      }
+      const q = data.quiz && typeof data.quiz === "object" ? (data.quiz as Quiz) : null;
+      if (!q) throw new Error("Sarvam did not make a quiz. Please try again.");
+      setResult({ ...r, quiz: q });
+      setSelected(null);
+    } catch (err) {
+      setError(errorText(err, "Could not make a quiz. Please try again."));
+    } finally {
+      setQuizLoading(false);
+    }
+  }
+
+  function practiceReview(index: number) {
+    const now = reviewNow;
+    if (!now || reviewAnswer !== null) return;
+    setReviewAnswer(index);
+    const correct = index === now.answerIndex;
+    setReviews((prev) =>
+      prev.flatMap((r) => {
+        if (r.id !== now.id) return [r];
+        if (!correct) return [{ ...r, stage: 0, due: dayStr(1) }];
+        const nextStage = r.stage + 1;
+        if (nextStage >= REVIEW_DAYS.length) return [];
+        return [{ ...r, stage: nextStage, due: dayStr(REVIEW_DAYS[nextStage]) }];
+      }),
+    );
+  }
+
+  async function copyFeedback() {
+    const lines = [
+      "NerpuCode feedback",
+      `1. Did NerpuCode understand your follow-up? ${fbUnderstood || "Not answered"}`,
+      `2. Did the voice sound natural in your language? ${fbVoice || "Not answered"}`,
+    ];
+    if (fbMore.trim()) lines.push(`More: ${fbMore.trim()}`);
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setFbMsg("Copied. Paste it in your post or message.");
+    } catch {
+      setFbMsg("Could not copy. Select the text and copy it by hand.");
+    }
+  }
+
   function chooseMode(next: "lesson" | "comic" | "recap") {
     setError("");
     setLearnMode(next);
@@ -924,10 +1234,28 @@ export default function Home() {
           <a href="/landing.html#topics">Topics</a>
           <a href="/landing.html#how">How it works</a>
         </nav>
-        <a className="navCta" href="/landing.html">
-          Back to home
-        </a>
+        <div className="navRight">
+          <button
+            type="button"
+            className="feedbackBtn"
+            onClick={() => {
+              setFbMsg("");
+              setFeedbackOpen(true);
+            }}
+          >
+            ⚙ Feedback
+          </button>
+          <a className="navCta" href="/landing.html">
+            Back to home
+          </a>
+        </div>
       </header>
+
+      {!online && (
+        <p className="offlineBar" role="status">
+          You are offline. Saved lessons and the last answer still work. New lessons need internet.
+        </p>
+      )}
 
       {view === "learn" && (
       <section className="appSection" id="learn">
@@ -958,6 +1286,20 @@ export default function Home() {
                 </option>
               ))}
             </select>
+            <span className="langLabel">Tutor</span>
+            <div className="avatarRow" role="group" aria-label="Pick your tutor">
+              {AVATARS.map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  className={avatar === a.id ? "avatarBtn avatarOn" : "avatarBtn"}
+                  onClick={() => setAvatar(a.id)}
+                  title={a.name}
+                >
+                  {a.emoji} {a.name}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -980,6 +1322,15 @@ export default function Home() {
               onClick={() => changeTab("explain")}
             >
               Explain code or error
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "playground"}
+              className={tab === "playground" ? "tab tabActive" : "tab"}
+              onClick={() => changeTab("playground")}
+            >
+              Try code
             </button>
           </div>
 
@@ -1074,8 +1425,9 @@ export default function Home() {
                 </p>
               )}
               {transcribing && <p className="hint">Turning your voice into text…</p>}
+              <p className="hint">{VOICE_HELP}</p>
             </>
-          ) : (
+          ) : tab === "explain" ? (
             <>
               <label className="fieldLabel" htmlFor="code">
                 Paste code or an error message{" "}
@@ -1107,6 +1459,50 @@ export default function Home() {
                 </button>
               </div>
             </>
+          ) : (
+            <>
+              <label className="fieldLabel" htmlFor="play">
+                Write HTML, CSS and JavaScript. Then tap Run to see the result.
+              </label>
+              <textarea
+                id="play"
+                className="textarea textareaCode"
+                rows={10}
+                spellCheck={false}
+                value={playCode}
+                onChange={(event) => setPlayCode(event.target.value)}
+              />
+              <div className="actionsRow">
+                <button
+                  type="button"
+                  className="primaryBtn"
+                  onClick={() => setPlayDoc(playCode)}
+                  disabled={!playCode.trim()}
+                >
+                  ▶ Run
+                </button>
+                <button
+                  type="button"
+                  className="tinyBtn"
+                  onClick={() => {
+                    setPlayCode(PLAY_START);
+                    setPlayDoc("");
+                  }}
+                >
+                  Reset example
+                </button>
+              </div>
+              {playDoc ? (
+                <iframe
+                  className="playFrame"
+                  title="Playground result"
+                  sandbox="allow-scripts"
+                  srcDoc={playDoc}
+                />
+              ) : (
+                <p className="hint">The result shows here in a safe box.</p>
+              )}
+            </>
           )}
 
           {error && (
@@ -1120,7 +1516,12 @@ export default function Home() {
         {result && (
           <section className="card">
             <div className="cardHead">
-              <h2 className="cardTitle">{result.title}</h2>
+              <h2 className="cardTitle">
+                <span className="titleAvatar" aria-hidden="true">
+                  {currentAvatar.emoji}
+                </span>
+                {result.title}
+              </h2>
               <button
                 type="button"
                 className="readBtn"
@@ -1148,7 +1549,7 @@ export default function Home() {
               <button
                 type="button"
                 className="tinyBtn"
-                onClick={translate}
+                onClick={() => translate()}
                 disabled={translating}
               >
                 {translating ? "Translating…" : "🌐 Translate"}
@@ -1202,6 +1603,65 @@ export default function Home() {
                 )}
               </div>
             )}
+
+            {!result.quiz && (
+              <div className="quizEmpty">
+                <button
+                  type="button"
+                  className="modeBtn"
+                  onClick={makeQuiz}
+                  disabled={quizLoading}
+                >
+                  {quizLoading ? "Making a quiz…" : "🧠 Quiz me"}
+                </button>
+              </div>
+            )}
+
+            <div className="followBox">
+              <p className="followTitle">Ask a follow-up</p>
+              <p className="followHint">
+                Not clear? Ask in your own words. {currentAvatar.name} answers in the same language.
+              </p>
+              {followups.map((f, i) => (
+                <div className="followItem" key={i}>
+                  <p className="followQ">
+                    <strong>You asked</strong>
+                    {f.q}
+                  </p>
+                  <div className="followAHead">
+                    <span className="followWho">{currentAvatar.name} says</span>
+                    <button
+                      type="button"
+                      className="tinyBtn"
+                      onClick={() => (speaking ? stopAudio() : speak(result, f.a))}
+                    >
+                      {speaking ? "⏹ Stop" : "🔊 Read"}
+                    </button>
+                  </div>
+                  <p className="followA">{f.a}</p>
+                </div>
+              ))}
+              <div className="followRow">
+                <input
+                  className="textarea followInput"
+                  aria-label="Your follow-up question"
+                  placeholder="Why does that happen?"
+                  value={followInput}
+                  onChange={(event) => setFollowInput(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") void askFollow();
+                  }}
+                />
+                <button
+                  type="button"
+                  className="primaryBtn followAskBtn"
+                  onClick={askFollow}
+                  disabled={followLoading || !followInput.trim()}
+                >
+                  {followLoading ? "Thinking…" : "Ask"}
+                </button>
+              </div>
+            </div>
 
             <div className="moreWays">
               <p className="moreTitle">More ways to learn this</p>
@@ -1284,6 +1744,62 @@ export default function Home() {
                 <strong>{done.length}</strong> {done.length === 1 ? "topic" : "topics"} done:{" "}
                 {done.join(", ")}
               </p>
+            )}
+            {reviewNow ? (
+              <div className="followBox">
+                <p className="followTitle">
+                  Review due <span className="reviewBadge">{dueReviews.length} to review</span>
+                </p>
+                <p className="followHint">
+                  From {reviewNow.topic}. Answer it again so it stays in your memory.
+                </p>
+                <p className="reviewQ">{reviewNow.question}</p>
+                <div className="options">
+                  {reviewNow.options.map((option, index) => {
+                    const isPicked = reviewAnswer === index;
+                    const isCorrect = index === reviewNow.answerIndex;
+                    let cls = "option";
+                    if (reviewAnswer !== null) {
+                      if (isCorrect) cls += " optionCorrect";
+                      else if (isPicked) cls += " optionWrong";
+                    }
+                    return (
+                      <button
+                        key={index}
+                        type="button"
+                        className={cls}
+                        disabled={reviewAnswer !== null}
+                        onClick={() => practiceReview(index)}
+                      >
+                        {option}
+                      </button>
+                    );
+                  })}
+                </div>
+                {reviewAnswer !== null && (
+                  <div className="actionsRow">
+                    <p
+                      className={
+                        reviewAnswer === reviewNow.answerIndex
+                          ? "feedback feedbackGood"
+                          : "feedback feedbackBad"
+                      }
+                    >
+                      {reviewAnswer === reviewNow.answerIndex ? "✅ Correct! " : "🙂 Not quite. "}
+                      {reviewNow.explanation}
+                    </p>
+                    <button type="button" className="tinyBtn" onClick={() => setReviewAnswer(null)}>
+                      Next
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              done.length > 0 && (
+                <p className="followHint">
+                  No review due today. Wrong quiz answers come back here after 1, 3 and 7 days.
+                </p>
+              )
             )}
             <div className="actionsRow">
               <button type="button" className="primaryBtn" onClick={() => setView("learn")}>
@@ -1383,6 +1899,70 @@ export default function Home() {
       )}
 
     </main>
+
+      {feedbackOpen && (
+        <div
+          className="modalBack"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Feedback"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setFeedbackOpen(false);
+          }}
+        >
+          <div className="modal">
+            <div className="modalHead">
+              <h2 className="modalTitle">Feedback</h2>
+              <button type="button" className="tinyBtn" onClick={() => setFeedbackOpen(false)}>
+                Close
+              </button>
+            </div>
+            <p className="modalQ">1. Did NerpuCode understand your follow-up?</p>
+            <div className="modalOpts">
+              {["Yes", "Mostly", "No"].map((o) => (
+                <button
+                  key={o}
+                  type="button"
+                  className={fbUnderstood === o ? "optChip optChipOn" : "optChip"}
+                  onClick={() => setFbUnderstood(o)}
+                >
+                  {o}
+                </button>
+              ))}
+            </div>
+            <p className="modalQ">2. Did the voice sound natural in your language?</p>
+            <div className="modalOpts">
+              {["Yes", "Okay", "No"].map((o) => (
+                <button
+                  key={o}
+                  type="button"
+                  className={fbVoice === o ? "optChip optChipOn" : "optChip"}
+                  onClick={() => setFbVoice(o)}
+                >
+                  {o}
+                </button>
+              ))}
+            </div>
+            <textarea
+              className="textarea modalText"
+              rows={3}
+              aria-label="More feedback"
+              placeholder="Anything else? (optional)"
+              value={fbMore}
+              onChange={(event) => setFbMore(event.target.value)}
+            />
+            <div className="modalActions">
+              <button type="button" className="primaryBtn" onClick={copyFeedback}>
+                Copy feedback
+              </button>
+              <button type="button" className="tinyBtn" onClick={() => setFeedbackOpen(false)}>
+                Close
+              </button>
+            </div>
+            {fbMsg && <p className="modalMsg">{fbMsg}</p>}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

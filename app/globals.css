@@ -2283,3 +2283,71 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Avatar picker, playground, review, offline */
+.avatarRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.avatarBtn {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--silver);
+  border-radius: 999px;
+  padding: 7px 13px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.avatarBtn:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.avatarOn {
+  background: #fff;
+  color: #04131d;
+  border-color: #fff;
+}
+
+.titleAvatar {
+  margin-right: 8px;
+}
+
+.playFrame {
+  width: 100%;
+  min-height: 280px;
+  margin-top: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.reviewQ {
+  margin: 6px 0 12px;
+  font-size: 16px;
+  color: var(--silver);
+}
+
+.reviewBadge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(255, 227, 132, 0.18);
+  color: #ffe384;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  margin-left: 8px;
+}
+
+.offlineBar {
+  margin: 16px 24px 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 227, 132, 0.14);
+  border: 1px solid rgba(255, 227, 132, 0.35);
+  color: #ffe384;
+  font-size: 13.5px;
+}
