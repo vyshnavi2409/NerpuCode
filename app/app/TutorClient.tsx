@@ -6,6 +6,8 @@ import { dayStr, rescheduleReview } from "../lib/review-state";
 import StudyLab from "./StudyLab";
 import BattleQuestFrame from "./BattleQuestFrame";
 import LearningRoadmap from "./LearningRoadmap";
+import LearningMission from "./LearningMission";
+import { MISSION_XP, awardMission, learningMissionId, missionSteps, readMission, readMissionProgress, type Mission } from "../lib/learning-mission";
 import { isRoadmapTrack, readRoadmapProgress, recordRoadmapEvent, roadmapTopicId, type RoadmapProgress, type RoadmapTrack } from "../lib/learning-roadmap";
 import { hasDistinctQuizOptions } from "../lib/quiz-options";
 import { TUTORS as AVATARS, isTutorId, tutorPreview, type TutorId } from "../lib/tutor-voices";
@@ -24,6 +26,8 @@ type LessonResult = {
   lesson: string;
   quiz: Quiz | null;
   roadmapId?: string;
+  missionId?: string;
+  mission?: Mission;
 };
 
 type Translated = { label: string; text: string; code: string };
@@ -119,6 +123,7 @@ const DONE_KEY = "nerpucode-done";
 const STREAK_KEY = "nerpucode-streak";
 const SCORE_KEY = "nerpucode-lastscore";
 const ROADMAP_KEY = "nerpucode-roadmap-v1";
+const MISSION_KEY = "nerpucode-mission-progress-v1";
 
 function errorText(err: unknown, fallback: string): string {
   return err instanceof Error && err.message ? err.message : fallback;
@@ -170,6 +175,7 @@ export default function Home() {
   const [followInput, setFollowInput] = useState("");
   const [followLoading, setFollowLoading] = useState(false);
   const [quizLoading, setQuizLoading] = useState(false);
+  const [missionProgress, setMissionProgress] = useState<string[]>([]);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [fbUnderstood, setFbUnderstood] = useState("");
   const [fbVoice, setFbVoice] = useState("");
@@ -187,6 +193,8 @@ export default function Home() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const speechRequest = useRef<AbortController | null>(null);
   const lessonRequest = useRef<AbortController | null>(null);
+  const quizRequest = useRef<AbortController | null>(null);
+  const quizAnchor = useRef<HTMLDivElement | null>(null);
   const lastLessonTopic = useRef("");
   const translationRequest = useRef<AbortController | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -195,6 +203,9 @@ export default function Home() {
 
   const currentLang = LANGUAGES.find((l) => l.code === lang) ?? LANGUAGES[0];
   const otherLangs = LANGUAGES.filter((l) => l.code !== lang);
+  const currentMissionSteps = result ? missionSteps(result.mission, result.lesson) : [];
+  const currentMissionId = result?.missionId ?? (result ? learningMissionId(result.title, result.roadmapId) : "");
+  const missionXp = missionProgress.length * MISSION_XP;
   const currentAvatar = AVATARS.find((a) => a.id === avatar) ?? AVATARS[0];
   const dueReviews = reviews.filter((r) => r.due <= dayStr(0));
   const reviewNow = answeredReview ?? dueReviews[0] ?? null;
@@ -236,6 +247,7 @@ export default function Home() {
         setRoadmapProgress(readRoadmapProgress(saved?.progress));
       }
     } catch {}
+    try { setMissionProgress(readMissionProgress(JSON.parse(localStorage.getItem(MISSION_KEY) || "[]"))); } catch {}
     setHydrated(true);
   }, []);
 
@@ -457,6 +469,9 @@ export default function Home() {
 
   function resetResult() {
     stopAudio();
+    quizRequest.current?.abort();
+    quizRequest.current = null;
+    setQuizLoading(false);
     lessonRequest.current?.abort();
     lessonRequest.current = null;
     translationRequest.current?.abort();
@@ -530,6 +545,8 @@ export default function Home() {
         lesson: typeof data.lesson === "string" ? data.lesson : "",
         quiz,
         roadmapId: roadmapTopicId(cleanTopic),
+        missionId: learningMissionId(cleanTopic, roadmapTopicId(cleanTopic)),
+        mission: readMission(data.mission) ?? undefined,
       };
       if (next.lesson.trim()) setRoadmapProgress((prev) => recordRoadmapEvent(prev, next.roadmapId, "studied"));
       lastLessonTopic.current = cleanTopic;
@@ -701,6 +718,7 @@ export default function Home() {
     setRoadmapProgress((prev) => recordRoadmapEvent(prev, roadmapId, index === quiz.answerIndex ? "correct" : "wrong"));
     if (index === quiz.answerIndex) {
       const title = result.title;
+      if (currentMissionSteps.length === 3 && currentMissionId) setMissionProgress((prev) => awardMission(prev, currentMissionId));
       setDone((prev) => (prev.includes(title) ? prev : [...prev, title]));
       // Update learning streak
       setLastScore(1);
@@ -1186,34 +1204,42 @@ export default function Home() {
 
   async function makeQuiz() {
     const r = result;
-    if (!r || quizLoading) return;
+    if (!r || quizRequest.current) return;
+    const controller = new AbortController();
+    quizRequest.current = controller;
     setError("");
     setQuizLoading(true);
     try {
       const res = await fetch("/api/lesson", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           mode: "quiz",
           language: `${currentLang.label} (${currentLang.code})`,
           topic: r.title,
           lesson: r.lesson,
+          question: r.quiz?.question,
         }),
       });
       const data = await readJson(res);
+      if (quizRequest.current !== controller) return;
       if (!res.ok) {
         throw new Error(
           typeof data.error === "string" ? data.error : "Could not make a quiz. Please try again.",
         );
       }
       const q = data.quiz && typeof data.quiz === "object" ? (data.quiz as Quiz) : null;
-      if (!q) throw new Error("Sarvam did not make a quiz. Please try again.");
+      if (!q || !hasDistinctQuizOptions(q.options)) throw new Error("Sarvam did not make a quiz. Please try again.");
       setResult({ ...r, quiz: q });
       setSelected(null);
     } catch (err) {
-      setError(errorText(err, "Could not make a quiz. Please try again."));
+      if (quizRequest.current === controller) setError(errorText(err, "Could not make a quiz. Please try again."));
     } finally {
-      setQuizLoading(false);
+      if (quizRequest.current === controller) {
+        quizRequest.current = null;
+        setQuizLoading(false);
+      }
     }
   }
 
@@ -1264,6 +1290,16 @@ export default function Home() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
   }, [view]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try { localStorage.setItem(MISSION_KEY, JSON.stringify(missionProgress)); } catch {}
+  }, [missionProgress, hydrated]);
+
+  function startChallenge() {
+    quizAnchor.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (!result?.quiz) void makeQuiz();
+  }
 
   const busy = loading || transcribing;
 
@@ -1614,7 +1650,16 @@ export default function Home() {
                 {speaking ? "⏹ Stop" : "🔊 Read aloud"}
               </button>
             </div>
-            <div className="lessonText">{result.lesson.split(/\n{2,}/).filter(Boolean).map((paragraph, i) => <p key={i}>{paragraph}</p>)}</div>
+            {currentMissionSteps.length === 3 ? <LearningMission
+              key={currentMissionId + result.title + result.lesson}
+              steps={currentMissionSteps}
+              passed={selected !== null && selected === result.quiz?.answerIndex}
+              earned={missionProgress.includes(currentMissionId)}
+              xp={missionXp}
+              speaking={speaking}
+              onSpeak={(text) => speaking ? stopAudio() : void speak(result, text)}
+              onChallenge={startChallenge}
+            /> : <div className="lessonText">{result.lesson.split(/\n{2,}/).filter(Boolean).map((paragraph, i) => <p key={i}>{paragraph}</p>)}</div>}
 
             <div className="translateRow">
               <span className="translateLabel">Also show this lesson in</span>
@@ -1650,9 +1695,10 @@ export default function Home() {
               </div>
             )}
 
+            <div ref={quizAnchor}>
             {result.quiz && (
               <div className="quiz">
-                <h3 className="quizTitle">Quick check</h3>
+                <h3 className="quizTitle">{currentMissionSteps.length === 3 ? "Mission challenge" : "Quick check"}</h3>
                 <p className="quizQ">{result.quiz.question}</p>
                 <div className="options">
                   {result.quiz.options.map((option, index) => {
@@ -1668,7 +1714,7 @@ export default function Home() {
                         key={index}
                         type="button"
                         className={cls}
-                        disabled={selected !== null}
+                        disabled={selected !== null || quizLoading}
                         onClick={() => pick(index)}
                       >
                         {option}
@@ -1688,6 +1734,9 @@ export default function Home() {
                     {result.quiz.explanation}
                   </p>
                 )}
+                <button type="button" className="tinyBtn missionRetry" onClick={makeQuiz} disabled={quizLoading}>
+                  {quizLoading ? "Preparing challenge…" : selected === null ? "Different question" : "Try another challenge"}
+                </button>
               </div>
             )}
 
@@ -1703,6 +1752,7 @@ export default function Home() {
                 </button>
               </div>
             )}
+            </div>
 
             <div className="followBox">
               <p className="followTitle">Ask a follow-up</p>
@@ -1796,6 +1846,7 @@ export default function Home() {
                 {done.join(", ")}
               </p>
             )}
+            <p className="missionDashboard">★ <strong>{missionXp} learning XP</strong> · {missionProgress.length} {missionProgress.length === 1 ? "mission" : "missions"} mastered</p>
             <LearningRoadmap track={roadmapTrack} progress={roadmapProgress} done={done} onTrack={setRoadmapTrack} onLearn={openRoadmapTopic} />
             {reviewNow ? (
               <div className="followBox">

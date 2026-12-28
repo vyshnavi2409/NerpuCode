@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { guardApiRequest, timedSignal } from "../../lib/api-guard";
 import { hasDistinctQuizOptions } from "../../lib/quiz-options";
+import { readMission, type Mission } from "../../lib/learning-mission";
 
 export const runtime = "nodejs";
 
@@ -18,6 +19,7 @@ type Lesson = {
   title: string;
   lesson: string;
   quiz: Quiz | null;
+  mission?: Mission;
 };
 
 type ComicLine = { speaker: string; text: string };
@@ -311,15 +313,15 @@ export async function POST(req: Request) {
       `You make one multiple-choice question that checks if the student understood the lesson. ` +
       `Shape: {"quiz": {"question": string, "options": [4 strings], "answerIndex": number, "explanation": string}}. ` +
       `The question must test the main idea, not a small detail. ` +
-      `Give exactly 4 short, distinct options. Never repeat an option. Only one option is correct. "answerIndex" is the 0-based index of the correct option. ` +
+      `Give exactly 4 short, distinct options grounded in the lesson. Never repeat an option. Exactly one must be factually correct. Verify the question, options and explanation agree; do not ask questions where none of the options is correct. "answerIndex" is the 0-based index of the correct option. ` +
       `"explanation" is one short sentence that says why the answer is right.`;
-    userMessage = `Topic: ${topic || "the lesson"}\nLesson:\n${lessonText}`;
+    userMessage = `Topic: ${topic || "the lesson"}\nLesson:\n${lessonText}${question ? "\nDo not repeat this previous question: " + question : ""}`;
     temperature = 0.5;
   } else {
     system =
       `You are NerpuCode, a warm and patient teacher of AI and full-stack web development. ` +
       `Reply in ${language} only. Use very simple words and short sentences. ` +
-      `Use 3 short paragraphs separated by blank lines: explain the concept, give a small real-life example, then give a practical coding tip. Keep under 150 words. Preserve common English programming terms where translating them would confuse a beginner. Any quiz must have four distinct options. ` +
+      `Use 3 short paragraphs separated by blank lines: explain the concept, give a small real-life example, then give a practical coding tip. Keep under 150 words. Preserve common English programming terms where translating them would confuse a beginner. Any quiz must have four distinct options and exactly one factually correct answer explicitly supported by the lesson. Verify the answer matches its explanation. Do not ask about nonexistent APIs or options.  ` +
       (lastScore === 0
         ? `The student got the last quiz wrong. Make this lesson simpler and re-explain the basics. `
         : lastScore === 1
@@ -327,8 +329,9 @@ export async function POST(req: Request) {
           : ``) +
       `For code or errors: explain in plain words and give one small fix or tip. ` +
       `Always reply with valid JSON only, no markdown fences, in this shape: ` +
-      `{"title": string, "lesson": string, "quiz": {"question": string, "options": [4 strings], "answerIndex": number, "explanation": string} | null}. ` +
-      `For mode explain, quiz must be null.`;
+      (mode === "lesson"
+        ? `{"title": string, "mission":{"concept":string,"example":string,"practice":string},"quiz":{"question":string,"options":[4 strings],"answerIndex":number,"explanation":string}}. Each mission field must be a short separate paragraph in the requested language: concept explains the idea, example is a real-world example, practice is one concrete coding or thinking exercise with a useful tip. All three must stay under 150 words total. Quiz tests a fact that appears explicitly in the mission. If you cannot construct a valid single-answer question, use null for quiz. `
+        : `{"title":string,"lesson":string,"quiz":null}. `);
     userMessage =
       mode === "lesson"
         ? `Topic: ${topic}`
@@ -423,13 +426,15 @@ export async function POST(req: Request) {
     typeof parsed?.title === "string" && parsed.title.trim()
       ? parsed.title.trim()
       : fallbackTitle;
-  const lesson =
-    typeof parsed?.lesson === "string" && parsed.lesson.trim()
+  const mission = mode === "lesson" ? readMission(parsed?.mission) : null;
+  const lesson = mission
+    ? [mission.concept, mission.example, mission.practice].join("\n\n")
+    : typeof parsed?.lesson === "string" && parsed.lesson.trim()
       ? parsed.lesson.trim()
       : "";
   if (!lesson) return fail("Sarvam returned an invalid lesson. Please try again.", 502);
   const quiz = mode === "explain" ? null : toQuiz(parsed?.quiz ?? null);
 
-  const result: Lesson = { title, lesson, quiz };
+  const result: Lesson = { title, lesson, quiz, ...(mission ? { mission } : {}) };
   return NextResponse.json(result);
 }

@@ -164,3 +164,22 @@ test("BattleQuest preserves the original DSA map and includes complete web and A
   assert.match(page, /tellWorkspace\("learn",/);
   assert.match(page, /window.location.replace\("\/app#battlequest"\)/);
 });
+
+import { readMission, missionSteps, learningMissionId, awardMission, readMissionProgress, MISSION_XP } from "../app/lib/learning-mission.ts";
+test("learning missions validate three real steps and retain older lessons", () => {
+  const value = { concept: "API is an interface.", example: "A restaurant menu.", practice: "Call a GET endpoint." };
+  assert.deepEqual(readMission(value), value);
+  assert.deepEqual(missionSteps(value, "").map(s => s.label), ["Concept", "Example", "Try it"]);
+  assert.equal(readMission({ concept: "x", example: "y" }), null);
+  assert.equal(missionSteps(null, "One paragraph.").length, 0);
+  assert.equal(missionSteps(null, "Concept\n\nExample\n\nPractice").length, 3);
+});
+test("learning XP is earned once per canonical mission id and stored safely", () => {
+  const a = learningMissionId("  What is HTML?  ");
+  assert.equal(a, learningMissionId("what is html"));
+  assert.equal(learningMissionId("translated label", "web:html"), learningMissionId("HTML", "web:html"));
+  let progress = awardMission([], a);
+  assert.equal(progress.length * MISSION_XP, 100);
+  assert.deepEqual(awardMission(progress, a), progress);
+  assert.deepEqual(readMissionProgress([a, a, 123, "invalid", null]), [a]);
+});

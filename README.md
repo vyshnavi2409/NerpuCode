@@ -11,7 +11,7 @@ Built for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) — Track 4: 
 ## What it does
 
 - **Ask a topic by voice or text.** Pick from 15 starter topics, or type your own question. You can also record your voice with the mic button.
-- **Lesson mode.** A short lesson in simple words, with one small real-life example. It ends with a quiz.
+- **Learning missions.** Sarvam 105B generates three interactive steps (concept, example, practical task) in the selected language. Read or listen step by step, then complete the quiz for 100 learning XP. XP is awarded once per topic and saved locally. The dashboard shows total mission progress. A new challenge can be requested without regenerating the lesson.
 - **Explain code or error mode.** Paste an error or a code snippet. NerpuCode explains it in plain words and gives one small fix or tip.
 - **Comic mode.** Turns a topic into a short comic with panels, captions and character lines.
 - **Handwritten notes mode.** Builds a recap from the topics you finished. Download it as a handwritten-style PNG.
