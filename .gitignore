@@ -24,3 +24,6 @@ video-assets
 /freebuff-sites-build/
 /.open-next/
 /.wrangler/
+
+# Netlify local link metadata
+.netlify/
