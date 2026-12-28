@@ -183,3 +183,42 @@ test("learning XP is earned once per canonical mission id and stored safely", ()
   assert.deepEqual(awardMission(progress, a), progress);
   assert.deepEqual(readMissionProgress([a, a, 123, "invalid", null]), [a]);
 });
+
+import { fetchLesson } from "../app/lib/lesson-fetch.ts";
+test("lesson request retries one dropped connection or gateway error", async () => {
+  for (const failure of [new TypeError("Failed to fetch"), new Response("Gateway unavailable", {status:503})]) {
+    let calls = 0;
+    const result = await fetchLesson("/api/lesson", {method:"POST"}, async () => {
+      if (++calls === 1) {
+        if (failure instanceof Error) throw failure;
+        return failure;
+      }
+      return Response.json({lesson:"Learned"});
+    }, async () => {});
+    assert.equal(calls, 2);
+    assert.deepEqual(await result.json(), {lesson:"Learned"});
+  }
+});
+test("lesson request respects cancellation and never retries structured provider errors", async () => {
+  let calls = 0;
+  const response = await fetchLesson("/api/lesson", {}, async () => {
+    calls++;
+    return Response.json({error:"Credits are empty"}, {status:502});
+  }, async () => {});
+  assert.equal(response.status, 502);
+  assert.equal(calls, 1);
+  const controller = new AbortController();
+  await assert.rejects(fetchLesson("/api/lesson", {signal:controller.signal}, async () => {
+    calls++;
+    throw new TypeError("Failed to fetch");
+  }, async () => controller.abort()), {name:"AbortError"});
+  assert.equal(calls, 2);
+});
+test("lesson request reports a clear message after the second network failure", async () => {
+  let calls = 0;
+  await assert.rejects(fetchLesson("/api/lesson", {}, async () => {
+    calls++;
+    throw new TypeError("Failed to fetch");
+  }, async () => {}), /Could not connect to the tutor/);
+  assert.equal(calls, 2);
+});

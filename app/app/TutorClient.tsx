@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { fetchLesson } from "../lib/lesson-fetch";
 import { LANGUAGES, isLanguageCode, parseVoiceIntent } from "../lib/voice-intent";
 import { dayStr, rescheduleReview } from "../lib/review-state";
 import StudyLab from "./StudyLab";
@@ -126,6 +127,7 @@ const ROADMAP_KEY = "nerpucode-roadmap-v1";
 const MISSION_KEY = "nerpucode-mission-progress-v1";
 
 function errorText(err: unknown, fallback: string): string {
+  if (err instanceof TypeError) return "Could not connect to the server. Check your internet connection, then try again.";
   return err instanceof Error && err.message ? err.message : fallback;
 }
 
@@ -520,7 +522,7 @@ export default function Home() {
     lessonRequest.current = controller;
     setLoading(true);
     try {
-      const res = await fetch("/api/lesson", {
+      const res = await fetchLesson("/api/lesson", {
         method: "POST",
         signal: controller.signal,
         headers: { "Content-Type": "application/json" },
@@ -537,6 +539,9 @@ export default function Home() {
         throw new Error(
           typeof data.error === "string" ? data.error : "Could not make the lesson. Please try again.",
         );
+      }
+      if (typeof data.lesson !== "string" || !data.lesson.trim()) {
+        throw new Error("The tutor did not return a lesson. Please try again.");
       }
       const quiz =
         data.quiz && typeof data.quiz === "object" ? (data.quiz as Quiz) : null;
@@ -578,7 +583,7 @@ export default function Home() {
     lessonRequest.current = controller;
     setLoading(true);
     try {
-      const res = await fetch("/api/lesson", {
+      const res = await fetchLesson("/api/lesson", {
         method: "POST",
         signal: controller.signal,
         headers: { "Content-Type": "application/json" },
@@ -594,6 +599,9 @@ export default function Home() {
         throw new Error(
           typeof data.error === "string" ? data.error : "Could not explain it. Please try again.",
         );
+      }
+      if (typeof data.lesson !== "string" || !data.lesson.trim()) {
+        throw new Error("The tutor did not return an explanation. Please try again.");
       }
       setResult({
         title: typeof data.title === "string" && data.title ? data.title : "Explanation",
@@ -840,7 +848,7 @@ export default function Home() {
     setError("");
     setComicLoading(true);
     try {
-      const res = await fetch("/api/lesson", {
+      const res = await fetchLesson("/api/lesson", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -911,7 +919,7 @@ export default function Home() {
     setError("");
     setRecapLoading(true);
     try {
-      const res = await fetch("/api/lesson", {
+      const res = await fetchLesson("/api/lesson", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1174,7 +1182,7 @@ export default function Home() {
     setError("");
     setFollowLoading(true);
     try {
-      const res = await fetch("/api/lesson", {
+      const res = await fetchLesson("/api/lesson", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1210,7 +1218,7 @@ export default function Home() {
     setError("");
     setQuizLoading(true);
     try {
-      const res = await fetch("/api/lesson", {
+      const res = await fetchLesson("/api/lesson", {
         method: "POST",
         signal: controller.signal,
         headers: { "Content-Type": "application/json" },

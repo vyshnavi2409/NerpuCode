@@ -2564,7 +2564,9 @@ body {
 .appLayout .textarea::placeholder { color:#9bb0c0; }
 .appLayout :is(.tabs,.modeTabs) { background:rgba(10,39,54,.8); border-color:var(--brand-line); }
 .appLayout :is(.tab,.modeTab) { color:#b7c9d8; }
-.appLayout :is(.tabActive,.modeTabActive,.avatarOn) {
+.appLayout :is(.tabActive,.modeTabActive,.avatarOn),
+.appLayout :is(.tabActive,.modeTabActive,.avatarOn):hover:not(:disabled),
+.appLayout :is(.tabActive,.modeTabActive,.avatarOn):focus-visible {
   background:#f5f9fd; color:#041e30; border-color:#f5f9fd; box-shadow:none;
 }
 .appLayout .avatarBtn:not(.avatarOn) { background:rgba(255,255,255,.035); border-color:var(--brand-line); color:var(--silver); }
