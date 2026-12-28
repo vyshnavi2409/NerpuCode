@@ -2353,13 +2353,15 @@ body {
 }
 
 /* A focused, readable learning workspace; no distracting moving background. */
-.appLayout .workspaceBg { background: radial-gradient(ellipse at top right, #1b2944 0, #101828 52%, #0c1220 100%); }
+.appLayout .workspaceBg { z-index: -1; background: radial-gradient(ellipse at top right, #1b2944 0, #101828 52%, #0c1220 100%); }
 .appLayout .workspaceBg::after { display: none; }
-.appLayout .page { flex: 1; min-width: 0; width: 100%; max-width: 78rem; }
+.appLayout .page { position: relative; isolation: isolate; flex: 1; min-width: 0; width: 100%; max-width: 78rem; }
 .workspaceNav { border-bottom: 1px solid rgba(255,255,255,.09); padding: 1rem 0; }
 .workspaceLocation { color: #b8c5dc; font-size: .9rem; font-weight: 600; }
 .appLayout .sidebar { background: #111827; }
 .appLayout .panel, .appLayout .card { background: #162235; border: 1px solid #34435a; box-shadow: 0 12px 28px #050b1433; border-radius: 18px; }
+.appLayout .recapHead { flex-wrap: wrap; }
+.appLayout .paper { overflow-wrap: anywhere; }
 .appLayout .appHead { align-items: flex-start; margin-bottom: 1.4rem; }
 .appLayout .sectionTitle { font-family: var(--serif); font-size: clamp(1.8rem,3vw,2.65rem); font-weight: 650; line-height: 1.2; }
 .appLayout .sectionTitle em { color: #a5b4fc; }

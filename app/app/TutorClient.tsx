@@ -1847,19 +1847,19 @@ export default function Home() {
               <button type="button" className="tinyBtn" onClick={() => setView("learn")}>Back to Learn</button>
             </div>
           </div>
-          <div className="recapBody">
-            <p className="recapIntro">{recap.intro}</p>
+          <div className="recapBody paper">
+            <p className="recapIntro paperIntro">{recap.intro}</p>
             {recap.sections.map((sec, i) => (
-              <div className="recapSection" key={i}>
-                <h3 className="recapSectionTitle">{sec.topic}</h3>
-                <ul className="recapPoints">
+              <div className="recapSection paperSection" key={i}>
+                <h3 className="recapSectionTitle paperTopic">{sec.topic}</h3>
+                <ul className="recapPoints paperPoints">
                   {sec.points.map((pt, j) => (
                     <li key={j}>{pt}</li>
                   ))}
                 </ul>
               </div>
             ))}
-            <p className="recapRemember">{recap.remember}</p>
+            <p className="recapRemember paperRemember">{recap.remember}</p>
           </div>
         </section>
       )}
