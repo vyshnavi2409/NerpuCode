@@ -22,9 +22,9 @@ async function api<T>(url: string, body: Record<string, unknown> | FormData, sig
   return result as T;
 }
 
-export default function StudyLab({ lesson, initialLanguage }: { lesson: Lesson | null; initialLanguage: string }) {
+export default function StudyLab({ lesson, initialLanguage, initialSection = "quest" }: { lesson: Lesson | null; initialLanguage: string; initialSection?: "quest" | "teachback" | "coach" | "document" }) {
   const [lang, setLang] = useState(initialLanguage);
-  const [active, setActive] = useState<"quest" | "teachback" | "coach" | "document">("quest");
+  const [active, setActive] = useState<"quest" | "teachback" | "coach" | "document">(initialSection);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [recording, setRecording] = useState(false);
