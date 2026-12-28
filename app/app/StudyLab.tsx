@@ -184,9 +184,9 @@ export default function StudyLab({ lesson, initialLanguage }: { lesson: Lesson |
   return <section className="appSection" id="study-lab">
     <div className="appHead">
       <div>
-        <p className="kicker">Practice & revision</p>
-        <h1 className="sectionTitle">Study Lab</h1>
-        <p className="appLead">Practice DSA, test your understanding, debug code and scan notes.</p>
+        <p className="kicker">Study lab · DSA Quest</p>
+        <h1 className="sectionTitle">Learn, practice, level up.</h1>
+        <p className="appLead">Teach back what you learned, debug your code, and turn your notes into practice.</p>
       </div>
       <div className="langPicker">
         <label className="langLabel" htmlFor="study-language">My language</label>
@@ -196,15 +196,15 @@ export default function StudyLab({ lesson, initialLanguage }: { lesson: Lesson |
       </div>
     </div>
     <div className="panel">
-      <div className="studyTabs" role="group" aria-label="Study tools">
-        {([["quest", "DSA Quest"], ["teachback", "Teach it back"], ["coach", "Code coach"], ["document", "Scan notes"]] as const).map(([key, label]) =>
-          <button key={key} type="button" className={active === key ? "modeTab modeTabActive" : "modeTab"} disabled={recording || busy} aria-pressed={active === key} onClick={() => chooseTab(key)}>{label}</button>
+      <div className="actionsRow" role="group" aria-label="Study tools">
+        {([["quest", "⚔ DSA Quest"], ["teachback", "🎙 Teach it back"], ["coach", "💻 Code coach"], ["document", "📄 Scan notes"]] as const).map(([key, label]) =>
+          <button key={key} type="button" className={active === key ? "modeTab modeTabActive" : "modeTab"} disabled={recording || busy} onClick={() => chooseTab(key)}>{label}</button>
         )}
       </div>
       {active === "quest" && <>
         <h2 className="cardTitle">Duplicate Hunt · Hash sets</h2>
         <p className="lessonText">Can you catch the first repeated value? Walk through the algorithm and then make your move.</p>
-        <div className="questArray" aria-label="Array">
+        <div className="options" aria-label="Array">
           {numbers.map((n, i) => <span key={i} className={"option" + (i === step ? " optionCorrect" : "")}>{n}</span>)}
         </div>
         <p className="lessonText">{states[step]}</p>
@@ -214,7 +214,7 @@ export default function StudyLab({ lesson, initialLanguage }: { lesson: Lesson |
           <span>{step + 1} of 4</span>
         </div>
         <h3 className="quizTitle">Battle: which value is detected twice first?</h3>
-        <div className="questArray">
+        <div className="options">
           {[4, 2, 7].map((n) => <button type="button" key={n} className={"option" + (choice === n ? (n === 2 ? " optionCorrect" : " optionWrong") : "")}
             onClick={() => { setChoice(n); if (n === 2) { setWon(true); try { localStorage.setItem("nerpucode-duplicate-quest-won", "true"); } catch {} } }}>{n}</button>)}
         </div>

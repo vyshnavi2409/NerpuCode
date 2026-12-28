@@ -1248,14 +1248,14 @@ export default function Home() {
           <span className="brandName">NerpuCode</span>
         </a>
         <nav className="sideNav">
-          <button type="button" className={view === "dashboard" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => { stopAudio(); setView("dashboard"); }}>
-            <span className="navIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span> Dashboard
+          <button type="button" className={view === "dashboard" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => setView("dashboard")}>
+            📊 Dashboard
           </button>
           <button type="button" className={view === "learn" || view === "comic" || view === "notes" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => { stopAudio(); setView("learn"); }}>
-            <span className="navIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 0 1 2 2v15a3 3 0 0 0-3-3H4zM20 4h-6a2 2 0 0 0-2 2v15a3 3 0 0 1 3-3h5z"/></svg></span> Learn
+            📚 Learn
           </button>
           <button type="button" className={view === "study" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => { stopAudio(); setView("study"); }}>
-            <span className="navIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-12M6 7l-5 5 5 5m12-10 5 5-5 5"/></svg></span> Study Lab
+            ⚔ DSA Quest &amp; Study Lab
           </button>
         </nav>
         {streak > 0 && (
@@ -1275,10 +1275,10 @@ export default function Home() {
               setFeedbackOpen(true);
             }}
           >
-            Feedback
+            ⚙ Feedback
           </button>
           <a className="navCta" href="/landing.html">
-            Home ↗
+            Back to home
           </a>
         </div>
       </header>
@@ -1293,38 +1293,57 @@ export default function Home() {
 
       {view === "learn" && (
       <section className="appSection" id="learn">
-        <div className="appHead">
+        <div className="appHead reveal">
           <div>
-            <p className="kicker">Your AI tutor</p>
-            <h1 className="sectionTitle">What do you want to learn?</h1>
-            <p className="appLead">Learn coding in your own language, one concept at a time.</p>
+            <p className="kicker">The tutor</p>
+            <h1 className="sectionTitle">
+              Learn in <em>your language.</em>
+            </h1>
+            <p className="appLead">
+              Ask a question, choose a format, and learn at your own pace.
+            </p>
+          </div>
+          <div className="langPicker">
+            <label className="langLabel" htmlFor="lang">
+              I want to learn in
+            </label>
+            <select
+              id="lang"
+              className="langSelect"
+              value={lang}
+              onChange={(event) => changeLanguage(event.target.value)}
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.label} — {l.native}
+                </option>
+              ))}
+            </select>
+            <span className="langLabel">Tutor</span>
+            <div className="avatarRow" role="group" aria-label="Pick your tutor">
+              {AVATARS.map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  className={avatar === a.id ? "avatarBtn avatarOn" : "avatarBtn"}
+                  onClick={() => { if (avatar !== a.id) stopAudio(); avatarRef.current = a.id; setAvatar(a.id); }}
+                  aria-pressed={avatar === a.id}
+                  title={a.style}
+                >
+                  {a.emoji} {a.name}
+                </button>
+              ))}
+            </div>
+            <div className="tutorVoicePreview">
+              <span>{currentAvatar.style} voice</span>
+              <button type="button" className="tinyBtn" onClick={() => speaking ? stopAudio() : speak(null, tutorPreview(lang))}>
+                {speaking ? "⏹ Stop audio" : "🔊 Preview voice"}
+              </button>
+            </div>
           </div>
         </div>
 
-        <div className="panel tutorPanel">
-          <div className="learningSettings">
-            <div className="settingField">
-              <label className="langLabel" htmlFor="lang">Language</label>
-              <select id="lang" className="langSelect" value={lang} onChange={(event) => changeLanguage(event.target.value)}>
-                {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label} — {l.native}</option>)}
-              </select>
-            </div>
-            <div className="settingField">
-              <label className="langLabel" htmlFor="tutor">Your tutor</label>
-              <select id="tutor" className="langSelect" value={avatar} onChange={(event) => {
-                const next = event.target.value;
-                if (!isTutorId(next) || next === avatar) return;
-                stopAudio();
-                avatarRef.current = next;
-                setAvatar(next);
-              }}>
-                {AVATARS.map((a) => <option key={a.id} value={a.id}>{a.emoji} {a.name} · {a.style}</option>)}
-              </select>
-            </div>
-            <button type="button" className="tinyBtn voicePreviewBtn" onClick={() => speaking ? stopAudio() : speak(null, tutorPreview(lang))}>
-              {speaking ? "Stop audio" : "🔊 Preview voice"}
-            </button>
-          </div>
+        <div className="panel reveal">
           <div className="tabs" role="tablist">
             <button
               type="button"
@@ -1358,13 +1377,13 @@ export default function Home() {
           {tab === "lesson" ? (
             <>
               <label className="fieldLabel" htmlFor="topic">
-                Your question
+                What do you want to learn today?
               </label>
               <textarea
                 id="topic"
                 className="textarea"
-                rows={3}
-                placeholder="e.g. Explain how an API works"
+                rows={2}
+                placeholder="For example: Explain APIs simply"
                 value={topic}
                 onChange={(event) => setTopic(event.target.value)}
               />
@@ -1384,15 +1403,35 @@ export default function Home() {
                 ))}
               </div>
               </details>
-              <div className="formatField">
-                <label className="fieldLabel" htmlFor="learn-format">Learning format</label>
-                <select id="learn-format" className="langSelect" value={learnMode}
-                  onChange={(event) => { const next = event.target.value; if (next === "lesson" || next === "comic" || next === "recap") chooseMode(next); }}
-                  disabled={busy || comicLoading || recapLoading}>
-                  <option value="lesson">Lesson</option>
-                  <option value="comic">Comic explanation</option>
-                  <option value="recap">Handwritten notes</option>
-                </select>
+              <p className="fieldLabel">How do you want to learn?</p>
+              <div className="modeTabs" role="group" aria-label="How do you want to learn?">
+                <button
+                  type="button"
+                  className={learnMode === "lesson" ? "modeTab modeTabActive" : "modeTab"}
+                  aria-pressed={learnMode === "lesson"}
+                  onClick={() => chooseMode("lesson")}
+                  disabled={busy || comicLoading || recapLoading}
+                >
+                  📖 Lesson
+                </button>
+                <button
+                  type="button"
+                  className={learnMode === "comic" ? "modeTab modeTabActive" : "modeTab"}
+                  aria-pressed={learnMode === "comic"}
+                  onClick={() => chooseMode("comic")}
+                  disabled={busy || comicLoading || recapLoading}
+                >
+                  🎨 Comic
+                </button>
+                <button
+                  type="button"
+                  className={learnMode === "recap" ? "modeTab modeTabActive" : "modeTab"}
+                  aria-pressed={learnMode === "recap"}
+                  onClick={() => chooseMode("recap")}
+                  disabled={busy || comicLoading || recapLoading}
+                >
+                  ✍️ Handwritten notes
+                </button>
               </div>
               <div className="actionsRow">
                 <button
@@ -1432,7 +1471,7 @@ export default function Home() {
                 </p>
               )}
               {transcribing && <p className="hint">Turning your voice into text…</p>}
-              <details className="voiceHelp"><summary>Voice commands</summary><p className="hint">{VOICE_HELP}</p></details>
+              <p className="hint">{VOICE_HELP}</p>
             </>
           ) : tab === "explain" ? (
             <>
@@ -1676,7 +1715,16 @@ export default function Home() {
           </section>
         )}
 
-        <footer className="footer">Powered by Sarvam AI · Learn in 11 languages</footer>
+        {streak > 0 && (
+          <p className="progress streakLine">
+            🔥 <strong>{streak}</strong> day{streak === 1 ? "" : "s"} streak — keep it going!
+          </p>
+        )}
+
+        <footer className="footer">
+          Built with Sarvam AI — Sarvam 105B (lessons, comics, notes) · Saaras v4 (speech to
+          text) · Bulbul v4 Flash (text to speech) · Sarvam Translate (translation)
+        </footer>
       </section>
       )}
 
@@ -1684,12 +1732,12 @@ export default function Home() {
         <section className="appSection" id="dashboard">
           <div className="appHead reveal">
             <div>
-              <p className="kicker">Your learning journey</p>
-              <h1 className="sectionTitle">Learning dashboard</h1>
+              <p className="kicker">Dashboard</p>
+              <h1 className="sectionTitle">Your <em>progress.</em></h1>
               <p className="appLead">Track your learning streak, topics done, and last quiz score.</p>
             </div>
           </div>
-          <div className="dashboardContent">
+          <div className="panel reveal">
             <div className="dashboardGrid">
               <div className="dashCard">
                 <span className="dashNum">{streak}</span>
@@ -1705,7 +1753,10 @@ export default function Home() {
               </div>
             </div>
             {done.length > 0 && (
-              <details className="completedTopics"><summary>View {done.length} completed {done.length === 1 ? "topic" : "topics"}</summary><ul>{done.map((title) => <li key={title}>{title}</li>)}</ul></details>
+              <p className="progress">
+                <strong>{done.length}</strong> {done.length === 1 ? "topic" : "topics"} done:{" "}
+                {done.join(", ")}
+              </p>
             )}
             <LearningRoadmap track={roadmapTrack} progress={roadmapProgress} done={done} onTrack={setRoadmapTrack} onLearn={openRoadmapTopic} />
             {reviewNow ? (
