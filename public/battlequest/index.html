@@ -1,0 +1,197 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>NerpuCode • BattleQuest</title>
+<link rel="stylesheet" href="/battlequest/nerpu.css">
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(960px,94%);background:#0e1020;color:#f6f4ff;font:16px Arial,sans-serif}header,nav,footer{display:flex;align-items:center;gap:12px}header{padding:28px 0;font:bold 24px monospace}b,small{color:#72f6c0}strong{margin-left:auto;color:#ffdb78;font: bold 17px monospace}button{cursor:pointer;font:bold 15px monospace;color:inherit;background:#242741;border:1px solid #424662;border-radius:9px;padding:12px}button:hover:enabled{border-color:#84ffcd;transform:translateY(-2px)}nav button{flex:1;color:#b7bad6}nav .on,#next{background:#79f5c4;color:#122137}main{margin:22px 0;border:1px solid #414566;border-radius:18px;overflow:hidden;background:#191c33}section{position:relative;text-align:center;padding:32px 8px 54px;isolation:isolate}canvas{width:100%;height:100%;position:absolute;inset:0;z-index:-1;image-rendering:pixelated}small{font:bold 13px monospace;letter-spacing:2px}h1{font:bold clamp(26px,5vw,44px) monospace;margin:12px 0;text-shadow:0 4px #151635}p{margin:8px auto;line-height:1.5}#tiles{display:flex;justify-content:center;gap:1%;margin:87px auto 0}#tiles button{position:relative;width:11%;max-width:82px;aspect-ratio:1;padding:0;background:#393969;border:2px solid #aaa3ff;box-shadow:inset 0 5px #545392,0 6px #191838;font-size:clamp(16px,3vw,28px)}#tiles button:hover:enabled,#tiles .hit{background:#76f8c4;color:#11162c;border-color:white}#tiles button:disabled:not(.hit){opacity:.32}i{position:absolute;top:calc(100% + 12px);left:0;width:100%;font:14px monospace;color:#cccde6}article{padding:24px 5%}#msg{min-height:52px;color:#dfe2f9}footer{margin-top:14px;flex-wrap:wrap}#step{margin-right:auto;font:14px monospace;color:#aaaed0}#hint{color:#ffdb78}@media(max-width:600px){nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}button{padding:10px 7px;font-size:13px}header{padding:16px 0}section{padding-top:20px}#step{width:100%}article{padding:16px}}
+pre.java{white-space:pre;overflow:auto;color:#ffdf97;font-size:14px}</style>
+<style>
+body{padding-bottom:48px}header{flex-wrap:wrap;padding:18px 0}header button{font-size:13px}main{margin:0 0 16px}section{padding:26px 8px 36px}h1{font-size:clamp(24px,5vw,36px);margin:8px 0}canvas{height:145%;top:-12%;left:0;z-index:-1}section{overflow:hidden}nav{padding:14px;display:flex;gap:6px}nav button{padding:10px 0;font-size:13px}nav button:disabled{opacity:.5}article{background:#191c33;border:1px solid #353952;border-radius:16px;margin:14px 0;padding:22px}h2{font-size:21px;margin:10px 0}p{color:#dce0f5}a{color:#b9bbff;text-underline-offset:4px}details{border-top:1px solid #383b56;margin-top:12px;padding-top:14px}summary{cursor:pointer;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101328;padding:14px;color:#cceade;line-height:1.6}#cells{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}#cells span{padding:14px;background:#313656;border-radius:7px;font:bold 17px monospace;overflow-wrap:anywhere}#cells .hot,.go{background:#79f5c4;color:#121633}button:disabled{opacity:.5;cursor:default}input{background:#0e1020;color:white;border:1px solid #606581;border-radius:8px;padding:12px;font:16px monospace;width:100%;margin:6px 0}#map{max-height:320px;overflow:auto;font-size:14px;line-height:1.8}#map div{padding:10px;border-bottom:1px solid #393952}#map b{display:block}#status{color:#ffdb78}footer{font-size:14px;justify-content:center}#feedback{color:#ffdb78}#board{display:grid;grid-template-columns:1fr 1fr;gap:14px}#board article{margin:0;min-width:0}#controls{display:flex;align-items:center;gap:12px}#counter{margin:auto}#note{min-height:76px}#quiz{border-color:#518b86}@media(max-width:680px){#board{display:block}#board article{margin:12px 0}header{gap:7px;font-size:19px}article{padding:16px}strong{font-size:14px}header button{font-size:12px}}
+</style>
+<style>
+body{background:radial-gradient(ellipse at top,#261d48,#0c0c19 65%);width:min(1040px,94%);min-height:100vh}
+header{letter-spacing:-1px}header strong{letter-spacing:0}
+main{border-color:#64519d;box-shadow:0 10px 44px #0004}
+section{padding:24px 10px 16px;background:linear-gradient(#0c062678,transparent 60%)}
+canvas{height:100%;top:0}
+h1{font:900 clamp(24px,4vw,40px)/1.1 Arial;letter-spacing:-1px}
+#day{color:#ffde87}#arena{display:flex;align-items:center;justify-content:space-between;margin:8px auto 0;width:83%}
+.fighter{width:26%;font:bold 13px monospace;text-shadow:1px 2px #130923;letter-spacing:1px}
+.fighter svg{display:block;width:min(100%,104px);margin:0 auto 6px;filter:drop-shadow(0 5px 0 #150b34aa);animation:float 2.6s ease-in-out infinite}
+#enemy svg{animation-delay:-1.3s}
+@keyframes float{50%{transform:translateY(-7px)}}
+#hp{display:flex;gap:4px;max-width:110px;margin:6px auto;height:9px}
+#hp span{flex:1;background:#ff587f;box-shadow:0 0 10px #f55987;border:1px solid #ffd0ef}
+#hp .gone{background:#271635;box-shadow:none;border-color:#815184}
+#practice,.play{display:inline-block;font:bold 15px Arial;background:#ffcb58;border:1px solid #ffedb0;border-radius:10px;color:#271832;box-shadow:0 4px 0 #ae5828;padding:13px 18px;text-decoration:none;cursor:pointer}
+.play{color:white;background:#342062;border-color:#b89eff;box-shadow:0 4px #200f40}
+#actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+nav{background:#16152b}nav button{border-radius:8px}
+#board{grid-template-columns:1fr 1.15fr}
+article{background:linear-gradient(125deg,#211f3c,#17172e)}
+#quiz{border-color:#996afe;box-shadow:inset 0 3px #996afe}
+#quiz small{color:#d4b9ff}
+#quiz .go{width:100%;box-shadow:0 4px #268774}
+.pick{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.pick button{flex:1;background:#363059;border:1px solid #7768ad;font-size:17px}
+.pick button.selected{background:#d7bdff;color:#1d1035}
+#feedback:empty{display:none}
+#cells span.hot{box-shadow:0 0 20px #72f6c051}
+#content>article{padding:17px 22px}
+#map a{display:inline-block;padding:5px}
+#banner{font:bold 16px monospace;color:#ffe284;text-shadow:1px 2px #190831}
+@media(max-width:680px){#arena{width:100%}.fighter{font-size:11px;width:29%}#practice,.play{font-size:13px;padding:11px}#banner{font-size:12px}#actions{gap:7px}#board{display:flex;flex-direction:column;gap:0}#board article{margin:6px 0}#content>article{padding:14px}h2{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.fighter svg{animation:none}}
+</style>
+<header><a class="backLink" href="/app#learn">← NerpuCode</a><b>❯_</b> BattleQuest <strong id=xp></strong><button id="loadPack" onclick="document.querySelector('#file').click()">＋ Load day</button><input hidden type=file id=file accept=".json" multiple></header>
+<div class="trackBar" role="group" aria-label="Choose campaign"><button data-track="dsa" onclick="chooseTrack('dsa')">DSA</button><button data-track="web" onclick="chooseTrack('web')">Full-stack</button><button data-track="ai" onclick="chooseTrack('ai')">AI / GenAI</button></div>
+<p id="campaignInfo" class="campaignInfo"></p>
+<div id=status role=status></div>
+<main><section><canvas width=320 height=136></canvas><small id=day></small><h1></h1><div id=arena><div class=fighter id=hero></div><div id=banner></div><div class=fighter id=enemy></div></div><div id=actions><button class=play id=fight onclick="document.querySelector('#quiz').scrollIntoView({block:'center'})">⚔ Battle</button><a id=practice target=_blank rel=noopener></a></div></section><nav></nav></main>
+<div id=content></div>
+<details><summary id="mapTitle">Course map</summary><p id="mapHelp"></p><div id=map></div></details>
+<footer><a href="/app#learn">Back to NerpuCode tutor</a> · <span>Progress is saved on this device.</span></footer>
+<script src="/battlequest/dsa.js"></script>
+<script src="/battlequest/campaigns.js"></script>
+<script>
+const $=s=>document.querySelector(s),c=$('canvas').getContext('2d')
+function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.floor(x),Math.floor(y),w,h)}
+let g=c.createLinearGradient(0,0,0,136)
+;['#141638','#393576','#ad68a4','#ffaf88'].forEach((v,i)=>g.addColorStop(i/3,v))
+box(0,0,320,136,g)
+for(let i=0;i<110;i++)box(Math.random()*320,Math.random()*73,1,1,'#ffffff97')
+for(let y=-11;y<=11;y++){let w=Math.round(Math.sqrt(121-y*y));box(266-w,31+y,w*2,1,'#ffedb5')}
+for(let j=0;j<3;j++)for(let x=0;x<320;x++){
+let y=78+j*16+Math.sin(x*.053+j)*10+Math.sin(x*.14)*4-Math.abs(x-160)*.13
+box(x,y,1,100,['#664a91','#38316b','#201f48'][j])}
+for(let x=0;x<320;x+=5){let h=8+Math.random()*12+Math.abs(x-160)**2/580
+for(let y=0;y<h;y++){let w=Math.floor(y*.16)%7;box(x-w,124-h+y,w*2+1,1,'#131733')}}
+box(0,119,320,20,'#131733')
+
+const hero=['.......yy......','......ywy......','.....dvvd......','....dvpvvd.....','...dvppvvvd....','..dvvvvvvvvd...','.dmmmmmmmmmmd.y','...dddddddd..yw','...dmmdmmdd..y.','...dddddddd..b.','..dvvmmmmvdd.b.','.dvpvvvvvpvddb.','dvvpvvvpvvvd.b.','dddddddddddd.b.','..ddd...ddd....']
+const foe=['..d.........d..','.drd.......drd.','.drrdddddddrrd.','..drrooorrrrd..','.droorrrrrrrrd.','drwwdrrrrrdwwrd','drrdwwdrdwwdrrd','drrrddrrrddrrrd','drrrdddddddrrrd','.drdwdwdwdwdrd.','..drdddddddrd..','...drrrorrrd...','..drddrrrddrd..','.dd...ddd...dd.']
+function sprite(rows){
+ const colors={d:'#190f36',y:'#ffcf53',w:'#fff9ca',p:'#c399ff',v:'#7741e0',m:'#68ffdc',b:'#a96546',r:['#ec456a','#336cde','#ba46cf','#118785','#e64b20'][pos%5],o:'#ffab65'}
+ return '<svg viewBox="0 0 15 15" shape-rendering="crispEdges" aria-hidden="true">'+rows.map((r,y)=>[...r].map((v,x)=>v==='.'?'':'<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+colors[v]+'"/>').join('')).join('')+'</svg>'
+}
+function practice(i){let u=path[i][3];return track!=='dsa'?'NerpuCode tutor':u.includes('leetcode.com')?'LeetCode':'GeeksforGeeks'}
+function battle(){
+ $('#hero').innerHTML=sprite(hero)+'BYTE'
+ $('#enemy').innerHTML=sprite(foe)+['BUG','GLITCH','GHOST','WORM','BOSS'][pos%5]+'<div id=hp><span></span><span></span></div>'
+ $('#practice').href=path[pos][3];$('#practice').textContent=track==='dsa'?'Practice on '+practice(pos)+' ↗':'Learn with Sarvam tutor ↗'
+ $('#fight').hidden=!pack(1+Math.floor(pos/5))
+ $('#fight').style.display=$('#fight').hidden?'none':'inline-block'
+ $('#banner').textContent=pos<saved?'★ CLEARED':pos%5===4?'⚔ BOSS FIGHT':'⚔ +100 XP'
+}
+function strike(n){
+ if($('#hp'))[...$('#hp').children].forEach((el,i)=>el.classList.toggle('gone',i<n))
+ $('#banner').textContent=n===2?'★ VICTORY':'⚡ HIT! 1 LEFT'
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ $('#enemy').animate([{transform:'translateX(0)'},{transform:'translateX(16px) rotate(9deg)',filter:'brightness(3)'},{transform:'translateX(0)'}],350)
+ let box=$('#quiz').getBoundingClientRect()
+ for(let i=0;i<n*16;i++){
+ let el=document.createElement('div')
+ el.style.cssText='position:fixed;pointer-events:none;z-index:5;width:8px;height:10px;left:'+(box.left+box.width/2)+'px;top:'+Math.min(innerHeight*.7,box.top+80)+'px;background:'+['#ffce54','#78ffdf','#c48aff'][i%3]
+ document.body.append(el)
+ el.animate([{transform:'translate(0,0)'},{transform:'translate('+(Math.random()*460-230)+'px,'+(-Math.random()*280)+'px) rotate(350deg)',opacity:0}],850).onfinish=()=>el.remove()
+ }
+}
+const choices=[
+[[['yes','no'],['3','6','8']],[['yes','no'],['2','3','4']]],
+[[['0,1','2,3','1,3'],['4','6','3']],[['0,2','1,2','2,3'],['2','3','1']]],
+[[['yes','no'],['0','-1','1']],[['yes','no'],['1','3','2']]],
+[[['2','3','4'],['3','2','1']],[['3','4','2'],['abb','abc','aab']]],
+[[['3','5','4'],['3','2','10']],[['4','3','2'],['3','2','4']]]
+]
+function options(){
+ if(track==='dsa'&&pos>=5)return
+ const currentChoices=track==='dsa'?choices[pos][round]:CAMPAIGNS[track].levels[pos].choices[round]
+ currentChoices.forEach((values,i)=>{
+ let field=$(i?'#reason':'#answer'),row=document.createElement('div')
+ field.type='hidden';field.parentElement.after(row);row.className='pick'
+ values.forEach(v=>{
+ let b=document.createElement('button');b.type='button';b.textContent=v;b.setAttribute('aria-pressed','false')
+ b.onclick=()=>{field.value=v;for(let a of row.children){a.classList.toggle('selected',a===b);a.setAttribute('aria-pressed',String(a===b))}}
+ row.append(b)
+ })
+ })
+}
+
+let saved=0,pos=0,frame=0,round=0,entry,track='dsa',path=DSA_PATH,total=390,days=78,packs={1:DSA_INITIAL}
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function warn(t){$('#status').textContent=t}
+function progressKey(t){return 'nerpucode-battlequest-'+t}
+function readProgress(t,max){
+ try{let raw=localStorage.getItem(progressKey(t));if(raw===null&&t==='dsa')raw=localStorage.getItem('questPassed');let n=Number(raw)||0;return Number.isSafeInteger(n)?Math.min(Math.max(n,0),max):0}catch{return 0}
+}
+function chooseTrack(t){
+ if(!['dsa','web','ai'].includes(t))return
+ track=t
+ path=t==='dsa'?DSA_PATH:CAMPAIGNS[t].levels.map((level,i)=>[String(i+1),level.title,level.category,'/app?topic='+encodeURIComponent(level.title)+'#learn',false])
+ total=path.length;days=Math.ceil(total/5);saved=readProgress(t,total)
+ document.querySelectorAll('[data-track]').forEach(el=>{let on=el.dataset.track===t;el.classList.toggle('on',on);el.setAttribute('aria-pressed',String(on))})
+ $('#loadPack').hidden=t!=='dsa'
+ $('#campaignInfo').textContent=t==='dsa'?'Original 78-day DSA campaign · first 5 levels included; later packs can be imported.':CAMPAIGNS[t].description+' · '+total+' playable levels'
+ $('#mapTitle').textContent='Course map · '+days+' '+(t==='dsa'?'days':'chapters')
+ $('#mapHelp').textContent=t==='dsa'?'Practice links are open. The first five battles are built in; import subsequent daily packs. Battles unlock in order and XP is awarded once per level.':'All battle content is included in this campaign. Clear both rounds to unlock the next one; replay earlier levels any time.'
+ try{localStorage.setItem('nerpucode-battlequest-track',t)}catch{}
+ warn('');openLevel(Math.min(saved,total-1))
+}
+function pack(d){
+ if(track!=='dsa')return CAMPAIGNS[track].levels.slice((d-1)*5,d*5).map(x=>x.entry)
+ try{return packs[d]||JSON.parse(localStorage.getItem('questPack'+d))}catch{return null}
+}
+$('#file').onchange=async e=>{
+ for(let f of e.target.files){
+ try{let {day,lessons}=JSON.parse(await f.text())
+ if(!Number.isInteger(day)||day<2||day>78||lessons.length!==5||!lessons.every(a=>a.length===7&&a.slice(0,5).every(x=>typeof x==='string')&&a[5].length&&a[5].every(x=>Array.isArray(x[0])&&x.length===3)&&a[6].length===2&&a[6].every(x=>x.length===4&&x.every(y=>typeof y==='string'))))throw Error()
+ packs[day]=lessons;localStorage.setItem('questPack'+day,JSON.stringify(lessons));warn('Day '+day+' loaded.')
+ }catch{warn('Could not save '+f.name+'. Check the day file and browser storage.');break}}
+ e.target.value='';openLevel(Math.min(saved,total-1))
+}
+function solution(name,text){
+ const [notes,code]=text.split(/\r?\n\/\/ (?:JAVA|JAVASCRIPT|PYTHON|HTML|SQL)\r?\n/)
+ const codeLang=track==='dsa'?'Java':track==='web'?'Example code':'Python example'
+ return '<details><summary>'+name+(code?' · '+codeLang:' · Explanation')+'</summary><pre>'+esc(notes)+'</pre>'+(code?'<button onclick="copyJava(this)">'+(track==='dsa'?'Copy Java':'Copy code')+'</button><pre class="java">'+esc(code)+'</pre>':'')+'</details>'
+}
+async function copyJava(btn){
+ const pre=btn.nextElementSibling
+ try{await navigator.clipboard.writeText(pre.textContent);btn.textContent='Copied ✓'}
+ catch{window.getSelection().selectAllChildren(pre);btn.textContent='Selected · Copy manually'}
+}
+function openLevel(i){
+ if(i>saved||i<0||i>=total)return
+ pos=i;frame=round=0;battle()
+ let d=1+Math.floor(i/5),group=pack(d),[id,title,pattern,url,blind]=path[i]
+ $('#xp').textContent='★ '+saved*100+' XP · '+saved+'/'+total
+ $('#day').textContent=(track==='dsa'?'DAY ':'CHAPTER ')+d+' / '+days+'   ·   LEVEL '+(i%5+1)+' / 5'
+ $('h1').textContent=title
+ $('nav').innerHTML=Array.from({length:Math.min(5,total-(d-1)*5)},(_,j)=>{let n=(d-1)*5+j;return '<button aria-label="Level '+(j+1)+'" onclick="openLevel('+n+')" class="'+(i===n?'on':'')+'" '+(n>saved?'disabled':'')+'>'+(n<saved?'✓ ':n>saved?'🔒 ':'')+(j+1)+'</button>'}).join('')
+ $('#map').innerHTML=Array.from({length:days},(_,j)=>'<div><b>'+(track==='dsa'?'Day ':'Chapter ')+(j+1)+(pack(j+1)?' · Ready':' · Pack required')+'</b>'+path.slice(j*5,j*5+5).map((a,k)=>{let z=j*5+k;return z<=saved?'<button onclick="openLevel('+z+');scrollTo(0,0)">'+esc(a[1])+'</button>':'🔒 '+esc(a[1])+' <a href="'+esc(a[3]).replaceAll('"','%22')+'" target=_blank rel=noopener>'+practice(z)+' ↗</a>'}).join(' · ')+'</div>').join('')
+ if(!group){$('#content').innerHTML='<article><h2>Day '+d+' is unlocked</h2><p>Use ＋ Load day to import your Day '+d+' JSON pack when it arrives. You can review earlier levels from the course map.</p></article>';return}
+ entry=group[i%5]
+ $('#content').innerHTML='<article><small>'+(blind?'BLIND 75 · ':'')+esc(pattern.toUpperCase())+'</small><h2>'+esc(entry[0])+'</h2><p>'+esc(entry[1])+'</p><p><a target="_blank" rel="noopener" href="'+esc(url).replaceAll('"','%22')+'">'+(track==='dsa'?'Choose Java on '+practice(i):'Learn this topic with Sarvam AI')+' ↗</a>'+(track==='dsa'?' · <a href="/app?topic='+encodeURIComponent(title)+'#learn" target="_blank" rel="noopener">Learn with Sarvam tutor</a>':'')+' · Return here to win both rounds and unlock the next level.</p>'+['Beginner','Intermediate','Optimal'].map((name,n)=>solution(name,entry[n+2])).join('')+'</article><div id=board><article><small>01 / VISUAL DRY RUN</small><div id=cells></div><p id=note></p><div id=controls><button id=back onclick="frame--;trace()">←</button><span id=counter></span><button id=forward onclick="frame++;trace()">Next →</button></div></article><article id=quiz></article></div>'
+ trace();ask()
+}
+function trace(){
+ let frames=entry[5],[cells,h,note]=frames[frame]
+ $('#cells').innerHTML=cells.map((v,j)=>'<span class="'+(j===h?'hot':'')+'">'+esc(v)+'</span>').join('')
+ $('#note').textContent=note;$('#counter').textContent=(frame+1)+' / '+frames.length
+ $('#back').disabled=!frame;$('#forward').disabled=frame===frames.length-1
+}
+function ask(){
+ let q=entry[6][round]
+ $('#quiz').innerHTML='<small>⚔ BATTLE ROUND '+(round+1)+' OF 2</small><form><label><p>'+esc(q[0])+'</p><input required autocomplete=off id=answer placeholder="Your answer"></label><label><p>'+esc(q[2])+'</p><input required autocomplete=off id=reason placeholder="Intermediate result"></label><p id=feedback role=status></p><button class=go>⚡ Launch attack</button></form>'
+ options(); $('form').onsubmit=e=>{e.preventDefault()
+ if(!$('#answer').value||!$('#reason').value){$('#feedback').textContent='Choose both answers to attack.';return}
+ let norm=x=>x.toLowerCase().replaceAll('−','-').replace(/\s/g,'')
+ if(norm($('#answer').value)!==norm(q[1])||norm($('#reason').value)!==norm(q[3])){$('#feedback').textContent='Check both answers. Trace the new input one step at a time.';return}
+ if(++round<2){ask();strike(1);if(track==='dsa'&&pos>=5)$('#answer').focus();else $('#quiz small').textContent='⚡ First hit! · Round 2 of 2';return}
+ let fresh=pos===saved
+ if(fresh){saved++;try{localStorage.setItem(progressKey(track),saved);if(track==='dsa')localStorage.setItem('questPassed',saved)}catch{warn('Progress could not be saved. Keep this tab open.')}}
+ openLevel(pos);strike(2)
+ $('#fight').style.display='none'
+ $('#quiz').scrollIntoView({block:'center'});$('#quiz').innerHTML='<small>★ '+(fresh?'+100 XP':'REVIEW COMPLETE')+'</small><h2>'+(pos===total-1?'Course complete!':'Level cleared!')+'</h2><p>Both hits landed! <a target=_blank rel=noopener href="'+esc(path[pos][3]).replaceAll('"','%22')+'">Try the code on '+practice(pos)+' ↗</a></p>'+(pos<total-1?'<button class=go onclick="openLevel(pos+1);scrollTo(0,0)">Next level →</button>':'')
+ }
+}
+let initialTrack="dsa";try{initialTrack=localStorage.getItem("nerpucode-battlequest-track")||"dsa"}catch{}
+chooseTrack(["dsa","web","ai"].includes(initialTrack)?initialTrack:"dsa")
+</script>

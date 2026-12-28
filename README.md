@@ -43,6 +43,10 @@ NerpuCode's core tutor uses four Sarvam products (Sarvam 105B, Saaras v4, Bulbul
 | Token Factory (GLM-5.3 Flash) | Debugging coach and practice guides | `/api/study-coach` |
 | Document AI (Sarvam Vision) | Read a single photo of handwritten/printed notes; user can review extracted text | `/api/study-document` |
 
+### BattleQuest arcade
+
+Play the full ByteQuest battle engine directly from NerpuCode’s sidebar at `/battlequest/index.html`. The original 78-day DSA course map (390 problem links) and all five built-in battles are preserved, including imported daily packs, two-hit battles, visual dry runs, code solutions, XP, and sequential unlocks. The Full-stack and AI/GenAI campaigns each add ten complete playable levels with their own progress. Every topic can open the Sarvam-powered tutor. Progress stays in local browser storage, and each level awards XP once.
+
 ### DSA Quest & Study Lab
 
 Inspired by ByteQuest DSA's game-based learning concept, the first quest teaches duplicate detection with a visual hash-set dry run and a short battle quiz. The user can earn 100 XP in local browser storage, then explain their approach aloud using Dictate and receive formative Prism feedback. The Study Lab also has a code coach powered by GLM-5.3 Flash through Token Factory and a one-page note photo reader using Document AI. Read or edit extracted notes before creating a practice guide. A signed, expiring job token prevents arbitrary Document AI job lookups; the browser never receives the Sarvam API key. Only actual successful live API calls should be claimed as working integrations in the hackathon submission.

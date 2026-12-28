@@ -329,7 +329,7 @@ export default function Home() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const t = params.get("topic");
-    if (t) setTopic(t.slice(0, 180));
+    if (t) { resetResult(); setTab("lesson"); setLearnMode("lesson"); setTopic(t.slice(0, 180)); }
     const m = params.get("mode");
     if (m === "comic" || m === "recap") setLearnMode(m);
   }, []);
@@ -1257,6 +1257,9 @@ export default function Home() {
           <button type="button" className={view === "study" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => { stopAudio(); setView("study"); }}>
             ⚔ DSA Quest &amp; Study Lab
           </button>
+          <a className="sideNavItem battleQuestLink" href="/battlequest/index.html" onClick={stopAudio}>
+            🎮 BattleQuest
+          </a>
         </nav>
         {streak > 0 && (
           <p className="sideStreak">🔥 {streak} day streak</p>

@@ -2451,3 +2451,5 @@ body {
 .appLayout .studyAnswer code { font-family: Consolas, monospace; font-size: .9em; background: rgba(0,0,0,.18); border-radius: 4px; padding: 2px 4px; }
 .appLayout .studyAnswer pre { padding: 14px; background: rgba(0,0,0,.18); border: 1px solid var(--line); overflow-x: auto; border-radius: 8px; }
 .appLayout .studyAnswer pre code { padding: 0; }
+
+.appLayout .battleQuestLink { text-decoration: none; }

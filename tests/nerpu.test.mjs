@@ -133,3 +133,31 @@ test("voice previews cover every supported language", () => {
   assert.equal(new Set(previews).size, LANGUAGES.length);
   assert.match(tutorPreview("te-IN"), /[\u0c00-\u0c7f]/u);
 });
+
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+test("BattleQuest preserves the original DSA map and includes complete web and AI campaigns", () => {
+  const ctx = vm.createContext({});
+  for (const file of ["dsa.js", "campaigns.js"]) {
+    vm.runInContext(readFileSync(new URL("../public/battlequest/" + file, import.meta.url), "utf8"), ctx);
+  }
+  const { path, initial, campaigns } = JSON.parse(vm.runInContext("JSON.stringify({path: DSA_PATH, initial: DSA_INITIAL, campaigns: CAMPAIGNS})", ctx));
+  assert.equal(path.length, 390);
+  assert.equal(initial.length, 5);
+  for (const key of ["web", "ai"]) {
+    assert.equal(campaigns[key].levels.length, 10);
+    for (const level of campaigns[key].levels) {
+      assert.equal(level.entry.length, 7);
+      assert.ok(level.entry[5].length >= 3);
+      assert.equal(level.entry[6].length, 2);
+      for (let i = 0; i < 2; i++) {
+        const [, answer,, reason] = level.entry[6][i];
+        assert.equal(level.choices[i][0].filter(x => x === answer).length, 1);
+        assert.equal(level.choices[i][1].filter(x => x === reason).length, 1);
+      }
+    }
+  }
+  const page = readFileSync(new URL("../public/battlequest/index.html", import.meta.url), "utf8");
+  const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
+  assert.doesNotThrow(() => new vm.Script(script));
+});
