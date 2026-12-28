@@ -158,6 +158,9 @@ test("BattleQuest preserves the original DSA map and includes complete web and A
     }
   }
   const page = readFileSync(new URL("../public/battlequest/index.html", import.meta.url), "utf8");
-  const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
-  assert.doesNotThrow(() => new vm.Script(script));
+  const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
+  assert.equal(scripts.length, 2);
+  for (const script of scripts) assert.doesNotThrow(() => new vm.Script(script));
+  assert.match(page, /tellWorkspace\("learn",/);
+  assert.match(page, /window.location.replace\("\/app#battlequest"\)/);
 });

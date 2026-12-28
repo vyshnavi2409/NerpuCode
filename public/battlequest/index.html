@@ -1,4 +1,8 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>NerpuCode • BattleQuest</title>
+<script>
+if (window.parent === window) window.location.replace("/app#battlequest");
+else document.documentElement.classList.add("embedded");
+</script>
 <link rel="stylesheet" href="/battlequest/nerpu.css">
 <style>
 *{box-sizing:border-box}body{margin:auto;width:min(960px,94%);background:#0e1020;color:#f6f4ff;font:16px Arial,sans-serif}header,nav,footer{display:flex;align-items:center;gap:12px}header{padding:28px 0;font:bold 24px monospace}b,small{color:#72f6c0}strong{margin-left:auto;color:#ffdb78;font: bold 17px monospace}button{cursor:pointer;font:bold 15px monospace;color:inherit;background:#242741;border:1px solid #424662;border-radius:9px;padding:12px}button:hover:enabled{border-color:#84ffcd;transform:translateY(-2px)}nav button{flex:1;color:#b7bad6}nav .on,#next{background:#79f5c4;color:#122137}main{margin:22px 0;border:1px solid #414566;border-radius:18px;overflow:hidden;background:#191c33}section{position:relative;text-align:center;padding:32px 8px 54px;isolation:isolate}canvas{width:100%;height:100%;position:absolute;inset:0;z-index:-1;image-rendering:pixelated}small{font:bold 13px monospace;letter-spacing:2px}h1{font:bold clamp(26px,5vw,44px) monospace;margin:12px 0;text-shadow:0 4px #151635}p{margin:8px auto;line-height:1.5}#tiles{display:flex;justify-content:center;gap:1%;margin:87px auto 0}#tiles button{position:relative;width:11%;max-width:82px;aspect-ratio:1;padding:0;background:#393969;border:2px solid #aaa3ff;box-shadow:inset 0 5px #545392,0 6px #191838;font-size:clamp(16px,3vw,28px)}#tiles button:hover:enabled,#tiles .hit{background:#76f8c4;color:#11162c;border-color:white}#tiles button:disabled:not(.hit){opacity:.32}i{position:absolute;top:calc(100% + 12px);left:0;width:100%;font:14px monospace;color:#cccde6}article{padding:24px 5%}#msg{min-height:52px;color:#dfe2f9}footer{margin-top:14px;flex-wrap:wrap}#step{margin-right:auto;font:14px monospace;color:#aaaed0}#hint{color:#ffdb78}@media(max-width:600px){nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}button{padding:10px 7px;font-size:13px}header{padding:16px 0}section{padding-top:20px}#step{width:100%}article{padding:16px}}
@@ -165,7 +169,7 @@ function openLevel(i){
  $('#day').textContent=(track==='dsa'?'DAY ':'CHAPTER ')+d+' / '+days+'   ·   LEVEL '+(i%5+1)+' / 5'
  $('h1').textContent=title
  $('nav').innerHTML=Array.from({length:Math.min(5,total-(d-1)*5)},(_,j)=>{let n=(d-1)*5+j;return '<button aria-label="Level '+(j+1)+'" onclick="openLevel('+n+')" class="'+(i===n?'on':'')+'" '+(n>saved?'disabled':'')+'>'+(n<saved?'✓ ':n>saved?'🔒 ':'')+(j+1)+'</button>'}).join('')
- $('#map').innerHTML=Array.from({length:days},(_,j)=>'<div><b>'+(track==='dsa'?'Day ':'Chapter ')+(j+1)+(pack(j+1)?' · Ready':' · Pack required')+'</b>'+path.slice(j*5,j*5+5).map((a,k)=>{let z=j*5+k;return z<=saved?'<button onclick="openLevel('+z+');scrollTo(0,0)">'+esc(a[1])+'</button>':'🔒 '+esc(a[1])+' <a href="'+esc(a[3]).replaceAll('"','%22')+'" target=_blank rel=noopener>'+practice(z)+' ↗</a>'}).join(' · ')+'</div>').join('')
+ $('#map').innerHTML=Array.from({length:days},(_,j)=>'<div><b>'+(track==='dsa'?'Day ':'Chapter ')+(j+1)+(pack(j+1)?' · Ready':' · Pack required')+'</b>'+path.slice(j*5,j*5+5).map((a,k)=>{let z=j*5+k;return z<=saved?'<button onclick="openLevel('+z+');scrollBattleTop()">'+esc(a[1])+'</button>':'🔒 '+esc(a[1])+' <a href="'+esc(a[3]).replaceAll('"','%22')+'" target=_blank rel=noopener>'+practice(z)+' ↗</a>'}).join(' · ')+'</div>').join('')
  if(!group){$('#content').innerHTML='<article><h2>Day '+d+' is unlocked</h2><p>Use ＋ Load day to import your Day '+d+' JSON pack when it arrives. You can review earlier levels from the course map.</p></article>';return}
  entry=group[i%5]
  $('#content').innerHTML='<article><small>'+(blind?'BLIND 75 · ':'')+esc(pattern.toUpperCase())+'</small><h2>'+esc(entry[0])+'</h2><p>'+esc(entry[1])+'</p><p><a target="_blank" rel="noopener" href="'+esc(url).replaceAll('"','%22')+'">'+(track==='dsa'?'Choose Java on '+practice(i):'Learn this topic with Sarvam AI')+' ↗</a>'+(track==='dsa'?' · <a href="/app?topic='+encodeURIComponent(title)+'#learn" target="_blank" rel="noopener">Learn with Sarvam tutor</a>':'')+' · Return here to win both rounds and unlock the next level.</p>'+['Beginner','Intermediate','Optimal'].map((name,n)=>solution(name,entry[n+2])).join('')+'</article><div id=board><article><small>01 / VISUAL DRY RUN</small><div id=cells></div><p id=note></p><div id=controls><button id=back onclick="frame--;trace()">←</button><span id=counter></span><button id=forward onclick="frame++;trace()">Next →</button></div></article><article id=quiz></article></div>'
@@ -189,8 +193,30 @@ function ask(){
  if(fresh){saved++;try{localStorage.setItem(progressKey(track),saved);if(track==='dsa')localStorage.setItem('questPassed',saved)}catch{warn('Progress could not be saved. Keep this tab open.')}}
  openLevel(pos);strike(2)
  $('#fight').style.display='none'
- $('#quiz').scrollIntoView({block:'center'});$('#quiz').innerHTML='<small>★ '+(fresh?'+100 XP':'REVIEW COMPLETE')+'</small><h2>'+(pos===total-1?'Course complete!':'Level cleared!')+'</h2><p>Both hits landed! <a target=_blank rel=noopener href="'+esc(path[pos][3]).replaceAll('"','%22')+'">Try the code on '+practice(pos)+' ↗</a></p>'+(pos<total-1?'<button class=go onclick="openLevel(pos+1);scrollTo(0,0)">Next level →</button>':'')
+ $('#quiz').scrollIntoView({block:'center'});$('#quiz').innerHTML='<small>★ '+(fresh?'+100 XP':'REVIEW COMPLETE')+'</small><h2>'+(pos===total-1?'Course complete!':'Level cleared!')+'</h2><p>Both hits landed! <a target=_blank rel=noopener href="'+esc(path[pos][3]).replaceAll('"','%22')+'">Try the code on '+practice(pos)+' ↗</a></p>'+(pos<total-1?'<button class=go onclick="openLevel(pos+1);scrollBattleTop()">Next level →</button>':'')
  }
+}
+// Same-origin workspace bridge. Internal study links never open a new tab.
+function tellWorkspace(type, data={}) {
+ if(window.parent!==window)window.parent.postMessage({source:"nerpucode-battlequest",type,...data},window.location.origin)
+}
+function scrollBattleTop(){
+ if(window.parent!==window)tellWorkspace("scrollTop")
+ else window.scrollTo(0,0)
+}
+if(window.parent!==window){
+ document.addEventListener("click",event=>{
+  const link=event.target.closest("a")
+  if(!link)return
+  const url=new URL(link.href,window.location.href)
+  if(url.origin!==location.origin||url.pathname!=="/app")return
+  event.preventDefault()
+  tellWorkspace("learn",{topic:url.searchParams.get("topic")||undefined})
+ })
+ const reportHeight=()=>tellWorkspace("resize",{height:Math.ceil(document.body.getBoundingClientRect().height)+4})
+ const observer=new ResizeObserver(reportHeight)
+ observer.observe(document.body)
+ window.addEventListener("load",reportHeight)
 }
 let initialTrack="dsa";try{initialTrack=localStorage.getItem("nerpucode-battlequest-track")||"dsa"}catch{}
 chooseTrack(["dsa","web","ai"].includes(initialTrack)?initialTrack:"dsa")

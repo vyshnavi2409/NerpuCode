@@ -45,7 +45,7 @@ NerpuCode's core tutor uses four Sarvam products (Sarvam 105B, Saaras v4, Bulbul
 
 ### BattleQuest arcade
 
-Play the full ByteQuest battle engine directly from NerpuCode’s sidebar at `/battlequest/index.html`. The original 78-day DSA course map (390 problem links) and all five built-in battles are preserved, including imported daily packs, two-hit battles, visual dry runs, code solutions, XP, and sequential unlocks. The Full-stack and AI/GenAI campaigns each add ten complete playable levels with their own progress. Every topic can open the Sarvam-powered tutor. Progress stays in local browser storage, and each level awards XP once.
+Play the full ByteQuest battle engine inside NerpuCode’s existing workspace at `/app#battlequest` (the old standalone URL redirects to it). The original 78-day DSA course map (390 problem links) and all five built-in battles are preserved, including imported daily packs, two-hit battles, visual dry runs, code solutions, XP, and sequential unlocks. The Full-stack and AI/GenAI campaigns each add ten complete playable levels with their own progress. Every topic can open the Sarvam-powered tutor in the same workspace without closing the game. Progress stays in local browser storage, and each level awards XP once.
 
 ### DSA Quest & Study Lab
 

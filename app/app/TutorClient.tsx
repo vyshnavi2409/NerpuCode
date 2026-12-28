@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { LANGUAGES, isLanguageCode, parseVoiceIntent } from "../lib/voice-intent";
 import { dayStr, rescheduleReview } from "../lib/review-state";
 import StudyLab from "./StudyLab";
+import BattleQuestFrame from "./BattleQuestFrame";
 import LearningRoadmap from "./LearningRoadmap";
 import { isRoadmapTrack, readRoadmapProgress, recordRoadmapEvent, roadmapTopicId, type RoadmapProgress, type RoadmapTrack } from "../lib/learning-roadmap";
 import { hasDistinctQuizOptions } from "../lib/quiz-options";
@@ -155,7 +156,8 @@ export default function Home() {
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [voiceMode, setVoiceMode] = useState(false);
-  const [view, setView] = useState<"dashboard" | "learn" | "comic" | "notes" | "study">("learn");
+  const [view, setView] = useState<"dashboard" | "learn" | "comic" | "notes" | "study" | "battle">("learn");
+  const [battleOpened, setBattleOpened] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [targetLang, setTargetLang] = useState("en-IN");
   const [translating, setTranslating] = useState(false);
@@ -332,7 +334,27 @@ export default function Home() {
     if (t) { resetResult(); setTab("lesson"); setLearnMode("lesson"); setTopic(t.slice(0, 180)); }
     const m = params.get("mode");
     if (m === "comic" || m === "recap") setLearnMode(m);
+    function readHash() {
+      if (window.location.hash === "#battlequest") {
+        setBattleOpened(true);
+        setView("battle");
+      } else if (window.location.hash === "#learn") {
+        setView("learn");
+      }
+    }
+    readHash();
+    window.addEventListener("hashchange", readHash);
+    return () => window.removeEventListener("hashchange", readHash);
   }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    if (view === "battle") {
+      window.history.replaceState(null, "", "/app#battlequest");
+    } else if (window.location.hash === "#battlequest") {
+      window.history.replaceState(null, "", "/app#learn");
+    }
+  }, [view, hydrated]);
 
   useEffect(() => {
     if (!voiceMode || !topic.trim() || loading) return;
@@ -1257,9 +1279,9 @@ export default function Home() {
           <button type="button" className={view === "study" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => { stopAudio(); setView("study"); }}>
             ⚔ DSA Quest &amp; Study Lab
           </button>
-          <a className="sideNavItem battleQuestLink" href="/battlequest/index.html" onClick={stopAudio}>
+          <button type="button" className={view === "battle" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => { stopAudio(); setBattleOpened(true); setView("battle"); }}>
             🎮 BattleQuest
-          </a>
+          </button>
         </nav>
         {streak > 0 && (
           <p className="sideStreak">🔥 {streak} day streak</p>
@@ -1268,7 +1290,7 @@ export default function Home() {
       <main className="page">
       <div className="bg workspaceBg" aria-hidden="true" />
       <header className="nav workspaceNav">
-        <span className="workspaceLocation">{view === "dashboard" ? "Dashboard" : view === "study" ? "DSA Quest & Study Lab" : view === "comic" ? "Learn / Comic" : view === "notes" ? "Learn / Notes" : "Learn"}</span>
+        <span className="workspaceLocation">{view === "dashboard" ? "Dashboard" : view === "battle" ? "BattleQuest" : view === "study" ? "DSA Quest & Study Lab" : view === "comic" ? "Learn / Comic" : view === "notes" ? "Learn / Notes" : "Learn"}</span>
         <div className="navRight">
           <button
             type="button"
@@ -1293,6 +1315,10 @@ export default function Home() {
       )}
 
       {view === "study" && <StudyLab lesson={result} initialLanguage={lang} />}
+      {battleOpened && <BattleQuestFrame active={view === "battle"} onLearn={(topic) => {
+        if (topic) openRoadmapTopic(topic);
+        else { stopAudio(); setView("learn"); }
+      }} />}
 
       {view === "learn" && (
       <section className="appSection" id="learn">

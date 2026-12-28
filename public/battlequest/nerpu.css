@@ -10,3 +10,10 @@
 #map button { margin:3px 4px 3px 0; font-size:12px; }
 button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible { outline:2px solid #b0f8de; outline-offset:3px; }
 @media(max-width:600px){.trackBar{gap:6px}.trackBar button{min-width:85px;font-size:12px}.backLink{font-size:11px}#xp{margin-left:0}}
+
+/* Embedded arcade inherits the available workspace width, not a second page. */
+html.embedded, html.embedded body { background:transparent; min-height:0; }
+html.embedded body { width:100%; max-width:none; margin:0; padding:0 0 16px; }
+html.embedded .backLink, html.embedded footer a { display:none; }
+html.embedded header { padding-top:6px; }
+html.embedded footer { margin:12px 0 0; }
