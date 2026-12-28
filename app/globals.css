@@ -2484,3 +2484,131 @@ body {
 .missionRetry { margin:12px 0 0; }
 .missionDashboard { background:#192840; border:1px solid #435775; border-radius:10px; padding:10px 14px; color:#d7e4ff; font-size:.9rem; }
 @media(max-width:600px){.missionStep{font-size:.73rem;gap:4px;flex-direction:column}.missionBody{gap:10px}.missionIllustration{width:43px;height:43px;font-size:23px;border-radius:11px}.missionBody p:not(.missionEyebrow){font-size:.95rem}.missionActions .primaryBtn{margin-left:0;flex:1}}
+
+/* Landing-page identity for the existing workspace. The hero's moving scene
+   stays on the homepage; the app uses a quiet, static star field so the
+   learning controls remain legible and the layout does not change. */
+.appLayout {
+  --brand-ocean: #03283e;
+  --brand-deep: #031f31;
+  --brand-panel: rgba(5, 32, 48, .88);
+  --brand-panel-low: rgba(4, 25, 39, .90);
+  --brand-line: rgba(172, 213, 239, .20);
+  --brand-muted: #b3c6d5;
+  --brand-highlight: #b4d7f3;
+  --brand-gradient: linear-gradient(100deg,#ff9a57,#ff4f8b 52%,#9b7bff);
+  --brand-display: "Instrument Serif", "Plus Jakarta Sans", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Oriya", "Noto Sans Gurmukhi", Georgia, serif;
+  --ink: #f5f9fd;
+  --silver: #e1ecf4;
+  --muted: var(--brand-muted);
+  --line: var(--brand-line);
+  background: var(--brand-ocean);
+}
+.appLayout .workspaceBg {
+  background:
+    radial-gradient(ellipse 55rem 35rem at 85% 0%,rgba(19,120,169,.35),transparent 70%),
+    radial-gradient(ellipse 42rem 34rem at 5% 85%,rgba(42,65,133,.24),transparent 72%),
+    linear-gradient(155deg,#06384f 0%,#03283e 54%,#031f31 100%);
+}
+.appLayout .workspaceBg::before {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background-image:
+    radial-gradient(circle at 16px 23px,rgba(180,221,255,.7) 1px,transparent 1.7px),
+    radial-gradient(circle at 47px 14px,rgba(163,202,235,.45) .8px,transparent 1.5px),
+    radial-gradient(circle at 6px 64px,rgba(197,224,255,.30) .8px,transparent 1.5px),
+    radial-gradient(circle at 89px 53px,rgba(86,181,235,.55) 1px,transparent 1.9px);
+  background-size:139px 109px,103px 91px,153px 127px,181px 137px;
+  mask-image:linear-gradient(to bottom,#000 0%,#000 13%,transparent 82%);
+  opacity:.44;
+}
+.appLayout .sidebar {
+  background: linear-gradient(180deg,rgba(3,27,42,.98),rgba(4,31,46,.98));
+  border-right:1px solid var(--brand-line);
+  backdrop-filter:none;
+}
+.appLayout .sidebar .mark {
+  background:var(--brand-gradient); color:#04121c;
+  box-shadow:0 0 1.15rem rgba(255,90,140,.27);
+  border-radius:.65rem;
+}
+.appLayout .sidebar .brandName {
+  font-family:var(--brand-display); font-size:1.52rem;
+  font-weight:400; letter-spacing:-.025em; line-height:1;
+}
+.appLayout .sideNavItem { color:#c8d8e4; }
+.appLayout .sideNavActive {
+  color:#edf7ff; background:rgba(143,202,255,.14);
+  box-shadow:inset 2px 0 0 #9fceee;
+}
+.appLayout .sideNavItem:hover { background:rgba(255,255,255,.085); color:white; }
+.appLayout .workspaceNav { border-bottom-color:var(--brand-line); }
+.appLayout .workspaceLocation { color:var(--brand-muted); }
+.appLayout .sectionTitle {
+  font-family:var(--brand-display); font-weight:400;
+  font-size:clamp(2.15rem,4.3vw,3.45rem); line-height:1.05;
+  letter-spacing:-.025em; color:#f7fbff;
+}
+.appLayout .sectionTitle em { color:#c5d6e3; }
+.appLayout .kicker { color:#b4d7f3; font-weight:600; letter-spacing:.06em; }
+.appLayout .appLead, .appLayout .fieldLabel, .appLayout .langLabel, .appLayout .hint, .appLayout .followHint, .appLayout .translateLabel { color:var(--brand-muted); }
+.appLayout :is(.panel,.card) {
+  background:var(--brand-panel);
+  border:1px solid var(--brand-line);
+  box-shadow:inset 0 1px 0 rgba(230,245,255,.06),0 8px 27px #00111b33;
+  backdrop-filter:blur(10px);
+}
+.appLayout :is(.langSelect,.textarea,.translateSelect,.roadmapTrack select) {
+  background-color:rgba(255,255,255,.035); border-color:var(--brand-line); color:var(--ink);
+}
+.appLayout :is(.langSelect,.textarea,.translateSelect,.roadmapTrack select):focus { border-color:#a3cbe8; }
+.appLayout .textarea::placeholder { color:#9bb0c0; }
+.appLayout :is(.tabs,.modeTabs) { background:rgba(10,39,54,.8); border-color:var(--brand-line); }
+.appLayout :is(.tab,.modeTab) { color:#b7c9d8; }
+.appLayout :is(.tabActive,.modeTabActive,.avatarOn) {
+  background:#f5f9fd; color:#041e30; border-color:#f5f9fd; box-shadow:none;
+}
+.appLayout .avatarBtn:not(.avatarOn) { background:rgba(255,255,255,.035); border-color:var(--brand-line); color:var(--silver); }
+.appLayout .avatarBtn:hover:not(.avatarOn) { border-color:#a5cce7; }
+.appLayout :is(.tinyBtn,.micBtn,.readBtn,.feedbackBtn,.modeBtn) {
+  border-color:rgba(194,221,240,.27); background:rgba(255,255,255,.045);
+  color:var(--silver); box-shadow:inset 0 1px 1px rgba(255,255,255,.06);
+}
+.appLayout .micBtnOn { color:var(--bad); background:var(--bad-bg); border-color:var(--bad); }
+.appLayout :is(.tinyBtn,.micBtn,.readBtn,.feedbackBtn,.modeBtn):hover:not(:disabled) {
+  background:rgba(255,255,255,.095); border-color:rgba(194,221,240,.50); color:#fff;
+}
+.appLayout .primaryBtn { background:#f5f9fd; color:#041e30; box-shadow:none; }
+.appLayout .primaryBtn:hover:not(:disabled) { background:#dcecf8; color:#041e30; }
+.appLayout .chip { border-color:var(--brand-line); background:rgba(255,255,255,.04); }
+.appLayout .chip:hover:not(:disabled) { color:#041e30; background:#f5f9fd; }
+.appLayout :is(.quiz,.followBox,.followItem,.translatedBox,.savedMaterials,.roadmapBox) { background:var(--brand-panel-low); border-color:var(--brand-line); }
+.appLayout .option { background:rgba(255,255,255,.035); border-color:var(--brand-line); }
+.appLayout .optionCorrect { background:var(--good-bg); border-color:var(--good); }
+.appLayout .optionWrong { background:var(--bad-bg); border-color:var(--bad); }
+.appLayout .dashCard { background:rgba(4,30,45,.85); border-color:var(--brand-line); }
+.appLayout .dashNum { color:#d7edff; }
+.appLayout .dashLabel { color:var(--brand-muted); }
+.appLayout .roadmapNext { background:#0d4054; border-color:rgba(156,210,239,.35); }
+.appLayout .roadmapRow { background:rgba(10,44,61,.70); border-color:var(--brand-line); }
+.appLayout .roadmapIndex { background:#16475d; color:#d5edff; }
+.appLayout .roadmap-complete .roadmapIndex { background:#174c40; color:#a5f3d6; }
+.appLayout .roadmap-review .roadmapIndex { background:#6b3a36; color:#fecaca; }
+.appLayout .roadmapMeter { color:#abd6f4; background:#143c52; }
+.appLayout .roadmapMeter::-webkit-progress-bar { background:#143c52; }
+.appLayout .roadmapMeter::-webkit-progress-value { background:var(--brand-gradient); }
+.appLayout .roadmapMeter::-moz-progress-bar { background:var(--brand-gradient); }
+.appLayout .learningMission { background:linear-gradient(135deg,#0a3a51,#102d43); border-color:rgba(177,213,238,.28); }
+.appLayout .missionEyebrow { color:#bbd8ee; }
+.appLayout .missionStep { color:#c3d8e8; background:#0a2a40; border-color:var(--brand-line); }
+.appLayout .missionStepActive { color:#f6fbff; background:#21516b; border-color:#afd3ed; }
+.appLayout .missionStepIcon { background:#143d53; color:#daeeff; }
+.appLayout .missionStepActive .missionStepIcon { background:#c0def4; color:#05283e; }
+.appLayout .missionChallenge { color:#ffe3a0; }
+.appLayout .missionBody { background:#031f31; border-color:var(--brand-line); }
+.appLayout .missionBody hr { border-color:var(--brand-line); }
+.appLayout .missionIllustration { background:var(--brand-gradient); border-color:rgba(255,255,255,.25); color:#05283e; box-shadow:0 6px 16px #ff4f8b28; }
+.appLayout .missionDashboard { background:#0b354b; border-color:var(--brand-line); }
+.appLayout .modal { background:#092f45; border-color:var(--brand-line); }
+.appLayout .footer { color:var(--brand-muted); border-color:var(--brand-line); }
+.appLayout :is(button,a,select,input,textarea,summary):focus-visible { outline-color:#b4d7f3; }
+@media(max-width:768px){.appLayout .sidebar{border-right:0;border-bottom:1px solid var(--brand-line)}.appLayout .sectionTitle{font-size:clamp(2.1rem,8vw,2.8rem)}}
