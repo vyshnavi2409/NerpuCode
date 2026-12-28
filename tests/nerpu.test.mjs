@@ -78,15 +78,3 @@ test("quiz options must be distinct, nonempty strings", () => {
   assert.equal(hasDistinctQuizOptions(["A", "B", "C", 4]), false);
   assert.equal(hasDistinctQuizOptions(["అవును", "కాదు", "అవును", "తెలియదు"]), false);
 });
-
-import { validSources, sourceText, MAX_SOURCES, SOURCE_LIMIT } from "../app/lib/workspace-sources.ts";
-test("workspace sources validate shape, deduplicate and cap untrusted text", () => {
-  const source = {id:"one",title:"  Arrays ",text:"a".repeat(SOURCE_LIMIT+10)};
-  const result = validSources([source,source,{id:"bad",title:"",text:"valid"},null]);
-  assert.equal(result.length,1);
-  assert.equal(result[0].title,"Arrays");
-  assert.equal(result[0].text.length,SOURCE_LIMIT);
-  assert.equal(validSources(Array.from({length:20},(_,i)=>({id:String(i),title:"T",text:"S"}))).length,MAX_SOURCES);
-  assert.equal(sourceText(null),"");
-  assert.equal(sourceText("  Telugu study notes  "),"Telugu study notes");
-});

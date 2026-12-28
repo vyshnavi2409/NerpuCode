@@ -8,20 +8,13 @@ Built for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) — Track 4: 
 
 ---
 
-## Notebook-style learning workspace
-
-- **Sources (left):** paste study material or upload a TXT/Markdown/CSV file, select it, then ask questions about that material. One selected source is sent to Sarvam with your question (up to 5,000 characters); sources are stored locally in your browser. You can also learn without a source.
-- **AI tutor (center):** a conversation with one voice/text composer, language and tutor picker, code explanation, and a sandboxed playground.
-- **Studio (right):** listen, translate, take a quiz, generate comics or handwritten notes, open teach-back, code coach, and photo scanning. Latest comics and notes are available in the Studio output list.
-- Panels collapse on desktop and stack on small screens. The app retains the NerpuCode visual identity.
-
 ## What it does
 
 - **Ask a topic by voice or text.** Pick from 15 starter topics, or type your own question. You can also record your voice with the mic button.
-- **Lesson mode.** A short lesson in simple words, with one small real-life example. Open the quiz from Studio to check understanding.
+- **Lesson mode.** A short lesson in simple words, with one small real-life example. It ends with a quiz.
 - **Explain code or error mode.** Paste an error or a code snippet. NerpuCode explains it in plain words and gives one small fix or tip.
 - **Comic mode.** Turns a topic into a short comic with panels, captions and character lines.
-- **Handwritten notes mode.** Builds a note for your active topic or a recap of finished topics. Download it as a handwritten-style PNG.
+- **Handwritten notes mode.** Builds a recap from the topics you finished. Download it as a handwritten-style PNG.
 - **Listen.** Reads the lesson aloud with Sarvam text-to-speech.
 - **Translate.** Translates the answer into another Indian language with Sarvam Translate.
 - **11 languages.** Telugu, Hindi, English, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Odia and Punjabi.
