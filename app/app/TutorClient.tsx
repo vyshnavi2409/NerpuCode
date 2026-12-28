@@ -7,6 +7,7 @@ import StudyLab from "./StudyLab";
 import LearningRoadmap from "./LearningRoadmap";
 import { isRoadmapTrack, readRoadmapProgress, recordRoadmapEvent, roadmapTopicId, type RoadmapProgress, type RoadmapTrack } from "../lib/learning-roadmap";
 import { hasDistinctQuizOptions } from "../lib/quiz-options";
+import { TUTORS as AVATARS, isTutorId, tutorPreview, type TutorId } from "../lib/tutor-voices";
 
 type Tab = "lesson" | "explain" | "playground";
 
@@ -49,13 +50,6 @@ type ReviewItem = {
   stage: number;
   roadmapId?: string;
 };
-
-const AVATARS = [
-  { id: "nova", name: "Nova", emoji: "🤖" },
-  { id: "riya", name: "Riya", emoji: "🧑‍🎓" },
-  { id: "guru", name: "Guru", emoji: "🦉" },
-  { id: "mitra", name: "Mitra", emoji: "🌟" },
-];
 
 const REVIEW_KEY = "nerpucode-review";
 const AVATAR_KEY = "nerpucode-avatar";
@@ -179,7 +173,8 @@ export default function Home() {
   const [fbVoice, setFbVoice] = useState("");
   const [fbMore, setFbMore] = useState("");
   const [fbMsg, setFbMsg] = useState("");
-  const [avatar, setAvatar] = useState("nova");
+  const [avatar, setAvatar] = useState<TutorId>("nova");
+  const avatarRef = useRef<TutorId>("nova");
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [reviewAnswer, setReviewAnswer] = useState<number | null>(null);
   const [answeredReview, setAnsweredReview] = useState<ReviewItem | null>(null);
@@ -245,7 +240,7 @@ export default function Home() {
   useEffect(() => {
     try {
       const a = localStorage.getItem(AVATAR_KEY);
-      if (a && AVATARS.some((x) => x.id === a)) setAvatar(a);
+      if (isTutorId(a)) { avatarRef.current = a; setAvatar(a); }
       const r = localStorage.getItem(REVIEW_KEY);
       if (r) {
         const parsed: unknown = JSON.parse(r);
@@ -574,7 +569,8 @@ export default function Home() {
 
   async function speak(target?: LessonResult | null, textOverride?: string, languageCode = lang) {
     const r = target ?? result;
-    if (!r || speechRequest.current) return;
+    const text = textOverride ?? r?.lesson;
+    if (!text || speechRequest.current) return;
     const controller = new AbortController();
     speechRequest.current = controller;
     setError("");
@@ -584,7 +580,7 @@ export default function Home() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
-        body: JSON.stringify({ text: textOverride ?? r.lesson, languageCode }),
+        body: JSON.stringify({ text, languageCode, tutorId: avatarRef.current }),
       });
       const data = await readJson(res);
       if (!res.ok || typeof data.audio !== "string") {
@@ -1330,12 +1326,19 @@ export default function Home() {
                   key={a.id}
                   type="button"
                   className={avatar === a.id ? "avatarBtn avatarOn" : "avatarBtn"}
-                  onClick={() => setAvatar(a.id)}
-                  title={a.name}
+                  onClick={() => { if (avatar !== a.id) stopAudio(); avatarRef.current = a.id; setAvatar(a.id); }}
+                  aria-pressed={avatar === a.id}
+                  title={a.style}
                 >
                   {a.emoji} {a.name}
                 </button>
               ))}
+            </div>
+            <div className="tutorVoicePreview">
+              <span>{currentAvatar.style} voice</span>
+              <button type="button" className="tinyBtn" onClick={() => speaking ? stopAudio() : speak(null, tutorPreview(lang))}>
+                {speaking ? "⏹ Stop audio" : "🔊 Preview voice"}
+              </button>
             </div>
           </div>
         </div>

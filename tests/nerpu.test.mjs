@@ -115,3 +115,21 @@ test("wrong quiz after a previous pass requires revision", () => {
   assert.equal(roadmapFor("ai", p).recommended.state, "review");
   assert.equal(roadmapFor("ai", p).accuracy, 50);
 });
+
+import { TUTORS, isTutorId, tutorSpeaker, tutorPreview } from "../app/lib/tutor-voices.ts";
+import { LANGUAGES } from "../app/lib/voice-intent.ts";
+test("each tutor has its own allowlisted voice for both Bulbul models", () => {
+  for (const model of ["bulbul:v4-flash", "bulbul:v3"]) {
+    assert.equal(new Set(TUTORS.map(t => tutorSpeaker(t.id, model))).size, 4);
+  }
+  assert.equal(tutorSpeaker("riya", "bulbul:v4-flash"), "aparna_en_edtech");
+  assert.equal(isTutorId("nova"), true);
+  assert.equal(isTutorId("unknown"), false);
+  assert.equal(isTutorId("__proto__"), false);
+  assert.equal(isTutorId(null), false);
+});
+test("voice previews cover every supported language", () => {
+  const previews = LANGUAGES.map(l => tutorPreview(l.code));
+  assert.equal(new Set(previews).size, LANGUAGES.length);
+  assert.match(tutorPreview("te-IN"), /[\u0c00-\u0c7f]/u);
+});

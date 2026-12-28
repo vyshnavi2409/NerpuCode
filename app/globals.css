@@ -2410,3 +2410,5 @@ body {
 .roadmap-practice .roadmapRowText span { color: #fde68a; }
 .roadmapFoot { margin-top: 1rem; }
 @media (max-width: 600px) { .roadmapTrack { width: 100%; } .roadmapStats { flex-direction: column; } .roadmapNext .primaryBtn { width: 100%; } }
+
+.tutorVoicePreview { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; margin-top: .5rem; color: #c4cde0; font-size: .85rem; }

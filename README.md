@@ -15,7 +15,7 @@ Built for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) — Track 4: 
 - **Explain code or error mode.** Paste an error or a code snippet. NerpuCode explains it in plain words and gives one small fix or tip.
 - **Comic mode.** Turns a topic into a short comic with panels, captions and character lines.
 - **Handwritten notes mode.** Builds a recap from the topics you finished. Download it as a handwritten-style PNG.
-- **Listen.** Reads the lesson aloud with Sarvam text-to-speech.
+- **Listen.** Reads the lesson aloud with Sarvam text-to-speech. Nova, Riya, Guru and Mitra each use a different Bulbul voice; preview any tutor in the chosen language before starting a lesson.
 - **Translate.** Translates the answer into another Indian language with Sarvam Translate.
 - **11 languages.** Telugu, Hindi, English, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Odia and Punjabi.
 - **Progress.** Finished topics, quiz feedback, streaks and missed questions are saved in your browser. No account is needed.

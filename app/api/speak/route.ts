@@ -1,15 +1,16 @@
 import { NextResponse } from "next/server";
 import { guardApiRequest, timedSignal } from "../../lib/api-guard";
 import { isLanguageCode } from "../../lib/voice-intent";
+import { isTutorId, tutorSpeaker } from "../../lib/tutor-voices";
 
 export const runtime = "nodejs";
 
 const TTS_URL = "https://api.sarvam.ai/text-to-speech";
 const MODEL = process.env.SARVAM_TTS_MODEL || "bulbul:v4-flash";
-const SPEAKER = process.env.SARVAM_SPEAKER || "simran_en_customer";
+const DEFAULT_SPEAKER = process.env.SARVAM_SPEAKER || tutorSpeaker("nova", MODEL);
 const MAX_CHARS = 2000;
 
-type Body = { text?: string; languageCode?: string };
+type Body = { text?: string; languageCode?: string; tutorId?: unknown };
 
 function fail(message: string, status: number) {
   return NextResponse.json({ error: message }, { status });
@@ -57,6 +58,8 @@ export async function POST(req: Request) {
 
   if (!isLanguageCode(body.languageCode)) return fail("Please pick a supported language.", 400);
   const languageCode = body.languageCode;
+  if (body.tutorId !== undefined && !isTutorId(body.tutorId)) return fail("Please pick a supported tutor.", 400);
+  const speaker = isTutorId(body.tutorId) ? tutorSpeaker(body.tutorId, MODEL) : DEFAULT_SPEAKER;
   if (text.length > MAX_CHARS) return fail("This answer is too long to read in one request. Choose a shorter lesson.", 400);
 
   let res: Response;
@@ -72,7 +75,7 @@ export async function POST(req: Request) {
         text,
         language_code: languageCode,
         model: MODEL,
-        speaker: SPEAKER,
+        speaker,
       }),
     });
   } catch (error) {
@@ -113,5 +116,5 @@ export async function POST(req: Request) {
 
   if (!audio) return fail("Sarvam did not return any audio. Please try again.", 502);
 
-  return NextResponse.json({ audio });
+  return NextResponse.json({ audio, speaker });
 }
