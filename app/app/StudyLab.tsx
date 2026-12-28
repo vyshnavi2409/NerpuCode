@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LANGUAGES } from "../lib/voice-intent";
+import StudyAnswer from "./StudyAnswer";
 
 type Lesson = { title: string; lesson: string };
 type Assessment = { level: string; confidence: number; transfer: boolean | null };
@@ -183,9 +184,9 @@ export default function StudyLab({ lesson, initialLanguage }: { lesson: Lesson |
   return <section className="appSection" id="study-lab">
     <div className="appHead">
       <div>
-        <p className="kicker">Study lab · DSA Quest</p>
-        <h1 className="sectionTitle">Learn, practice, level up.</h1>
-        <p className="appLead">Teach back what you learned, debug your code, and turn your notes into practice.</p>
+        <p className="kicker">Practice & revision</p>
+        <h1 className="sectionTitle">Study Lab</h1>
+        <p className="appLead">Practice DSA, test your understanding, debug code and scan notes.</p>
       </div>
       <div className="langPicker">
         <label className="langLabel" htmlFor="study-language">My language</label>
@@ -195,15 +196,15 @@ export default function StudyLab({ lesson, initialLanguage }: { lesson: Lesson |
       </div>
     </div>
     <div className="panel">
-      <div className="actionsRow" role="group" aria-label="Study tools">
-        {([["quest", "⚔ DSA Quest"], ["teachback", "🎙 Teach it back"], ["coach", "💻 Code coach"], ["document", "📄 Scan notes"]] as const).map(([key, label]) =>
-          <button key={key} type="button" className={active === key ? "modeTab modeTabActive" : "modeTab"} disabled={recording || busy} onClick={() => chooseTab(key)}>{label}</button>
+      <div className="studyTabs" role="group" aria-label="Study tools">
+        {([["quest", "DSA Quest"], ["teachback", "Teach it back"], ["coach", "Code coach"], ["document", "Scan notes"]] as const).map(([key, label]) =>
+          <button key={key} type="button" className={active === key ? "modeTab modeTabActive" : "modeTab"} disabled={recording || busy} aria-pressed={active === key} onClick={() => chooseTab(key)}>{label}</button>
         )}
       </div>
       {active === "quest" && <>
         <h2 className="cardTitle">Duplicate Hunt · Hash sets</h2>
         <p className="lessonText">Can you catch the first repeated value? Walk through the algorithm and then make your move.</p>
-        <div className="options" aria-label="Array">
+        <div className="questArray" aria-label="Array">
           {numbers.map((n, i) => <span key={i} className={"option" + (i === step ? " optionCorrect" : "")}>{n}</span>)}
         </div>
         <p className="lessonText">{states[step]}</p>
@@ -213,7 +214,7 @@ export default function StudyLab({ lesson, initialLanguage }: { lesson: Lesson |
           <span>{step + 1} of 4</span>
         </div>
         <h3 className="quizTitle">Battle: which value is detected twice first?</h3>
-        <div className="options">
+        <div className="questArray">
           {[4, 2, 7].map((n) => <button type="button" key={n} className={"option" + (choice === n ? (n === 2 ? " optionCorrect" : " optionWrong") : "")}
             onClick={() => { setChoice(n); if (n === 2) { setWon(true); try { localStorage.setItem("nerpucode-duplicate-quest-won", "true"); } catch {} } }}>{n}</button>)}
         </div>
@@ -242,7 +243,7 @@ export default function StudyLab({ lesson, initialLanguage }: { lesson: Lesson |
         <label htmlFor="coach-code" className="fieldLabel">Your code or error</label>
         <textarea id="coach-code" className="textarea textareaCode" rows={8} maxLength={8000} value={exercise} onChange={(e) => setExercise(e.target.value)} disabled={busy} />
         <button type="button" className="primaryBtn" disabled={busy || !exercise.trim()} onClick={() => coach("code")}>Get a debugging hint</button>
-        {guide && <div className="card"><p className="lessonText" style={{whiteSpace:"pre-wrap"}}>{guide}</p></div>}
+        {guide && <div className="card"><StudyAnswer text={guide} /></div>}
       </>}
       {active === "document" && <>
         <h2 className="cardTitle">Scan handwritten notes · Document AI</h2>
@@ -262,7 +263,7 @@ export default function StudyLab({ lesson, initialLanguage }: { lesson: Lesson |
           <textarea id="ocr-notes" className="textarea" rows={8} value={notes} maxLength={8000} disabled={busy} onChange={(e) => setNotes(e.target.value)} />
           <button type="button" className="primaryBtn" disabled={busy || !notes.trim()} onClick={() => coach("notes")}>Create practice guide with Token Factory</button>
         </>}
-        {guide && <div className="card"><p className="lessonText" style={{whiteSpace:"pre-wrap"}}>{guide}</p></div>}
+        {guide && <div className="card"><StudyAnswer text={guide} /></div>}
       </>}
       {busy && <p role="status" className="thinking">Working…</p>}
       {error && <p role="alert" className="alert">{error}</p>}

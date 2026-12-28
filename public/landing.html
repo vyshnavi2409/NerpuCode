@@ -7,19 +7,19 @@
 <meta name="description" content="NerpuCode is a voice tutor for coding. Pick a topic, ask by voice in your language, and get a lesson, a comic or handwritten notes you can hear and keep.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --background:201 100% 13%;
   --foreground:0 0% 100%;
   --muted-foreground:240 4% 66%;
   --border:0 0% 18%;
-  --font-display:'Instrument Serif',serif;
-  --font-body:'Inter',sans-serif;
+  --font-display:'Plus Jakarta Sans',system-ui,sans-serif;
+  --font-body:'Plus Jakarta Sans',system-ui,sans-serif;
   --accent:linear-gradient(100deg,#ff9a57,#ff4f8b 52%,#9b7bff);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
 html,body{overflow-x:clip}
 body{background:hsl(var(--background));color:hsl(var(--foreground));font-family:var(--font-body);-webkit-font-smoothing:antialiased;line-height:1.5}
 body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60rem 40rem at 85% 0%,hsla(200,85%,32%,.5),transparent 62%),radial-gradient(55rem 38rem at 0% 70%,hsla(220,70%,32%,.35),transparent 62%)}
@@ -146,6 +146,28 @@ h1 em{font-style:normal;color:inherit;background:none}
   .animate-fade-rise,.animate-fade-rise-delay,.animate-fade-rise-delay-2,.animate-fade-rise-delay-3,.scrollCue i{animation:none}
   .js .reveal{opacity:1;transform:none;transition:none}
 }
+
+/* Clean typography and natural scrolling across the landing page. */
+:root{--muted-foreground:216 18% 77%}
+.hero{height:auto;min-height:100svh}
+.heroStage{position:relative;min-height:100svh;height:auto}
+.heroInner{min-height:100svh;padding:7rem 1.5rem 5rem}
+h1{font-size:clamp(2.45rem,5.4vw,4.75rem);font-weight:750;line-height:1.12;letter-spacing:-.05em;background:none;color:#fff}
+.secHead h2,.cta h2{font-weight:700;font-size:clamp(2rem,4vw,3rem);line-height:1.2;letter-spacing:-.04em}
+.logo{font-family:var(--font-body);font-weight:750;font-size:1.25rem;letter-spacing:-.04em}
+.cat h3,.step h3,.stackName{font-weight:650;font-size:1.25rem;line-height:1.45;letter-spacing:-.02em}
+.stepNum{font-size:1.7rem;font-weight:700}
+.eyebrow,.stepTag{letter-spacing:.04em;text-transform:none}
+.cat,.step{border-radius:14px;padding:1.5rem}
+.block{padding:4rem 0 2rem}
+#how{padding-top:4rem}
+.btn{border-radius:9px;font-weight:650}
+.btn-lg{margin-top:2rem;background:#b0baff;color:#111a34;border:0;box-shadow:none;padding:1rem 2rem}
+.btn-lg::before{display:none}
+.scrollCue,.cursorDot,.cursorRing{display:none}
+body.cursorOn,body.cursorOn a,body.cursorOn button,body.cursorOn .chip{cursor:auto}
+.reveal{opacity:1!important;transform:none!important;transition:none!important}
+@media(max-width:600px){.heroInner{padding:6rem 1.25rem 3rem}.block{padding:3rem 0 1rem}.step,.cat{padding:1.15rem}}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -334,7 +356,7 @@ h1 em{font-style:normal;color:inherit;background:none}
       <article class="step reveal" style="--d:.12s">
         <span class="stepNum">02</span>
         <h3>Get a lesson, a comic or notes</h3>
-        <p>Sarvam 105B writes a short lesson in simple English. Or ask for a four-panel comic, or handwritten notes you can download as a picture.</p>
+        <p>Sarvam 105B writes a short lesson in your chosen language. Or ask for a four-panel comic, or handwritten notes you can download as a picture.</p>
         <span class="stepTag">Sarvam 105B &middot; Writes it</span>
       </article>
       <article class="step reveal" style="--d:.19s">
@@ -351,7 +373,7 @@ h1 em{font-style:normal;color:inherit;background:none}
   <div class="wrap">
     <div class="secHead reveal">
       <p class="eyebrow">The stack</p>
-      <h2>Built on four <em>Sarvam products.</em></h2>
+      <h2>Powered by eight <em>Sarvam products.</em></h2>
     </div>
     <ul class="stackList">
       <li class="stackItem reveal" style="--d:.03s">
@@ -364,12 +386,16 @@ h1 em{font-style:normal;color:inherit;background:none}
       </li>
       <li class="stackItem reveal" style="--d:.13s">
         <span class="stackName">Bulbul v4 Flash</span>
-        <span class="stackRole">Reads the lesson aloud in your language, so you can listen and learn.</span>
+        <span class="stackRole">Four distinct tutor voices read lessons aloud in your language.</span>
       </li>
       <li class="stackItem reveal" style="--d:.18s">
         <span class="stackName">Sarvam Translate</span>
         <span class="stackRole">Switches the lesson to another language when you want to compare.</span>
       </li>
+      <li class="stackItem reveal"><span class="stackName">Sarvam Dictate</span><span class="stackRole">Turns your spoken explanation into reviewable text.</span></li>
+      <li class="stackItem reveal"><span class="stackName">Sarvam Prism</span><span class="stackRole">Checks understanding when you teach a concept back.</span></li>
+      <li class="stackItem reveal"><span class="stackName">Token Factory</span><span class="stackRole">Powers the debugging coach and practice guides.</span></li>
+      <li class="stackItem reveal"><span class="stackName">Sarvam Vision</span><span class="stackRole">Extracts text from a photo of handwritten notes.</span></li>
     </ul>
   </div>
 </section>
@@ -396,158 +422,17 @@ h1 em{font-style:normal;color:inherit;background:none}
 
 <script>
 (function(){
-  var mq = function(q){ return window.matchMedia && window.matchMedia(q).matches; };
-  var reduce = mq('(prefers-reduced-motion: reduce)');
-  var fine = mq('(hover: hover) and (pointer: fine)');
-  var root = document.documentElement;
-  var clamp01 = function(v){ return v < 0 ? 0 : v > 1 ? 1 : v; };
-
-  var nav = document.querySelector('nav');
-  var hero = document.querySelector('.hero');
-  var video = document.querySelector('.hero video.bg');
-  var inner = document.querySelector('.heroInner');
-
-  /* Reveal on scroll: a sweep checks every frame, so fast scrolling
-     never skips a section. */
-  var pending = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
-  if (reduce) {
-    pending.forEach(function(el){ el.classList.add('in'); });
-    pending = [];
-  }
-  function sweepReveals(){
-    if (!pending.length) return;
-    var line = window.innerHeight * 0.88;
-    pending = pending.filter(function(el){
-      if (el.getBoundingClientRect().top > line) return true;
-      el.classList.add('in');
-      return false;
-    });
-  }
-
-  /* Inertia scrolling: the wheel eases the real page scroll like a heavy
-     scroll wheel. It moves real scroll, so sticky, anchors and the
-     scrollbar all keep working. Desktop mouse only. */
-  var smooth = { enabled: fine && !reduce, target: 0, current: 0, ease: 0.1, lastSet: -1, running: false };
-  function maxScroll(){ return Math.max(0, document.documentElement.scrollHeight - window.innerHeight); }
-  function smoothTick(){
-    var diff = smooth.target - smooth.current;
-    if (Math.abs(diff) < 0.4) { smooth.current = smooth.target; smooth.running = false; }
-    else smooth.current += diff * smooth.ease;
-    smooth.lastSet = Math.round(smooth.current);
-    window.scrollTo(0, smooth.current);
-    if (smooth.running) window.requestAnimationFrame(smoothTick);
-  }
-  function startSmooth(){
-    if (!smooth.running) { smooth.running = true; window.requestAnimationFrame(smoothTick); }
-  }
-  function scrollToY(y){
-    var dest = Math.min(maxScroll(), Math.max(0, y));
-    if (smooth.enabled) { smooth.target = dest; startSmooth(); }
-    else window.scrollTo({ top: dest, behavior: reduce ? 'auto' : 'smooth' });
-  }
-  if (smooth.enabled) {
-    // CSS smooth scrolling would fight our own easing, so turn it off
-    // while the script drives the scroll.
-    root.style.scrollBehavior = 'auto';
-    smooth.target = smooth.current = window.scrollY;
-    window.addEventListener('wheel', function(e){
-      if (e.ctrlKey) return;
-      e.preventDefault();
-      var unit = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? window.innerHeight : 1;
-      smooth.target = Math.min(maxScroll(), Math.max(0, smooth.target + e.deltaY * unit));
-      startSmooth();
-    }, { passive: false });
-    // If something else moves the page (scrollbar drag, keyboard, a tap),
-    // take over that position once our easing is idle.
-    window.addEventListener('scroll', function(){
-      if (!smooth.running && Math.abs(window.scrollY - smooth.current) > 2) {
-        smooth.target = smooth.current = window.scrollY;
-      }
-    }, { passive: true });
-  }
-
-  /* Anchor links use the same easing */
-  Array.prototype.forEach.call(document.querySelectorAll('a[href^="#"]'), function(a){
-    a.addEventListener('click', function(e){
-      var id = a.getAttribute('href');
-      if (!id || id === '#') return;
-      var el = document.querySelector(id);
-      if (!el) return;
-      e.preventDefault();
-      scrollToY(el.getBoundingClientRect().top + window.scrollY - 80);
-    });
-  });
-
-  /* One loop drives the top progress rail, the pinned hero and the reveals */
-  function tick(){
-    var y = window.scrollY || 0;
-    var max = maxScroll();
-    var p = max > 0 ? clamp01(y / max) : 0;
-    root.style.setProperty('--p', p.toFixed(4));
-
+  const nav = document.querySelector('nav');
+  const root = document.documentElement;
+  function update() {
+    const y = window.scrollY || 0;
+    const max = Math.max(1, root.scrollHeight - window.innerHeight);
+    root.style.setProperty('--p', Math.min(1, y / max).toFixed(4));
     if (nav) nav.classList.toggle('scrolled', y > 40);
-
-    if (hero && video && inner && !reduce) {
-      var stageH = hero.offsetHeight - window.innerHeight;
-      var out = stageH > 0 ? clamp01(-hero.getBoundingClientRect().top / stageH) : 0;
-      // the pinned scene pushes in like a camera zoom
-      video.style.transform = 'scale(' + (1.06 + out * 0.42).toFixed(3) + ')';
-      // the headline lifts, shrinks and fades while the scene zooms
-      inner.style.transform = 'translate3d(0,' + (-out * 90).toFixed(2) + 'px,0) scale(' + (1 - out * 0.07).toFixed(3) + ')';
-      inner.style.opacity = clamp01(1 - out * 1.08).toFixed(3);
-    }
-
-    sweepReveals();
-    window.requestAnimationFrame(tick);
   }
-  window.requestAnimationFrame(tick);
-})();
-
-// Dot cursor with a soft trailing ring (desktop mouse only)
-(function(){
-  var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (!fine) return;
-  var dot = document.querySelector('.cursorDot');
-  var ring = document.querySelector('.cursorRing');
-  if (!dot || !ring) return;
-
-  var mx = -100, my = -100, rx = -100, ry = -100, shown = false;
-
-  function show(){
-    if (shown) return;
-    shown = true;
-    document.body.classList.add('cursorOn');
-  }
-  function hide(){
-    shown = false;
-    document.body.classList.remove('cursorOn');
-  }
-
-  window.addEventListener('mousemove', function(e){
-    mx = e.clientX;
-    my = e.clientY;
-    dot.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
-    if (!shown) { rx = mx; ry = my; show(); }
-  }, { passive: true });
-  document.addEventListener('mouseleave', hide);
-  document.addEventListener('mouseenter', show);
-
-  // Grow the ring over links and buttons
-  var hoverSel = 'a, button, .chip';
-  document.addEventListener('mouseover', function(e){
-    if (e.target && e.target.closest && e.target.closest(hoverSel)) ring.classList.add('hover');
-  });
-  document.addEventListener('mouseout', function(e){
-    if (e.target && e.target.closest && e.target.closest(hoverSel)) ring.classList.remove('hover');
-  });
-
-  function loop(){
-    rx += (mx - rx) * 0.18;
-    ry += (my - ry) * 0.18;
-    ring.style.transform = 'translate3d(' + rx.toFixed(2) + 'px,' + ry.toFixed(2) + 'px,0)';
-    window.requestAnimationFrame(loop);
-  }
-  loop();
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update, { passive: true });
+  update();
 })();
 </script>
 </body>

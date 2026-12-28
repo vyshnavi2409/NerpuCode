@@ -56,7 +56,7 @@ export default function LearningRoadmap({ track, progress, done, onTrack, onLear
       ) : (
         <div className="roadmapNext"><div><h3>Path complete! 🎉</h3><p>Choose a new learning path or revisit a topic to strengthen your memory.</p></div></div>
       )}
-      <ol className="roadmapList">
+      <details className="roadmapDetails"><summary>View all {plan.total} topics in this path</summary><ol className="roadmapList">
         {plan.entries.map((entry, index) => (
           <li key={entry.id} className={`roadmapRow roadmap-${entry.state}`}>
             <span className="roadmapIndex" aria-hidden="true">{entry.state === "complete" ? "✓" : index + 1}</span>
@@ -64,7 +64,7 @@ export default function LearningRoadmap({ track, progress, done, onTrack, onLear
             <button type="button" className="tinyBtn" onClick={() => onLearn(entry.prompt)} aria-label={`Open ${entry.title}`}>Open</button>
           </li>
         ))}
-      </ol>
+      </ol></details>
       <p className="followHint roadmapFoot">Progress is saved in this browser. Free-form topics outside these paths still appear in your regular dashboard.</p>
     </section>
   );

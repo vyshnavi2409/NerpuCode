@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@400;700&family=Exo+2:wght@300;400;500;600;700&family=Instrument+Serif&family=Inter:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@400;700&family=Exo+2:wght@300;400;500;600;700&family=Instrument+Serif&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap");
 
 :root {
   --bg: #151417;
@@ -2412,3 +2412,158 @@ body {
 @media (max-width: 600px) { .roadmapTrack { width: 100%; } .roadmapStats { flex-direction: column; } .roadmapNext .primaryBtn { width: 100%; } }
 
 .tutorVoicePreview { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; margin-top: .5rem; color: #c4cde0; font-size: .85rem; }
+
+/* NerpuCode learning workspace: quiet surfaces and a single visual system.
+   Notes and comics keep their own intentional paper/illustration styles. */
+.appLayout {
+  --surface: #171f2e;
+  --surface-low: #111925;
+  --border: #2e3a4c;
+  --accent: #a8b5ff;
+  --accent-strong: #c0c8ff;
+  --ink: #f4f6fb;
+  --silver: #dce3ee;
+  --muted: #a8b5c9;
+  --serif: "Plus Jakarta Sans", "Inter", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Oriya", "Noto Sans Gurmukhi", system-ui, sans-serif;
+  --display: var(--serif);
+  background: #101722;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.appLayout .workspaceBg { display: none; }
+.appLayout .sidebar { width: 218px; background: #121b29; border-color: var(--border); padding: 25px 14px; gap: 28px; backdrop-filter: none; }
+.appLayout .sidebar .brand { padding: 0 8px; gap: 9px; }
+.appLayout .sidebar .mark { background: #7788ef; box-shadow: none; width: 34px; height: 34px; border-radius: 9px; color: #fff; }
+.appLayout .brandName { font-family: var(--display); font-size: 17px; letter-spacing: -.045em; font-weight: 750; }
+.appLayout .navIcon { width: 19px; height: 19px; flex: none; }
+.appLayout .navIcon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.appLayout .sideNav { gap: 5px; }
+.appLayout .sideNavItem { font-size: 13px; font-weight: 600; padding: 12px; border-radius: 8px; color: var(--muted); }
+.appLayout .sideNavActive { background: #263150; color: #c5ceff; }
+.appLayout .sideStreak { text-align: left; padding: 0 12px; font-size: 12px; }
+.appLayout .page { max-width: 1080px; padding: 0 clamp(20px,4vw,48px) 40px; }
+.appLayout .workspaceNav { padding: 15px 0; background: transparent; border-bottom-color: var(--border); }
+.appLayout .workspaceLocation { color: var(--muted); font-weight: 600; font-size: 13px; }
+.appLayout .navRight { gap: 7px; }
+.appLayout .navCta, .appLayout .feedbackBtn { font-size: 12px; padding: 6px 11px; background: transparent; border: 1px solid var(--border); color: var(--silver); border-radius: 7px; box-shadow: none; backdrop-filter: none; }
+.appLayout .navCta::before { display: none; }
+.appLayout .appSection { padding: 30px 0 0; }
+.appLayout .appHead { gap: 20px; margin-bottom: 23px; align-items: flex-end; }
+.appLayout .kicker { font-size: 12px; color: var(--accent); text-transform: none; letter-spacing: 0; font-weight: 650; margin: 0 0 8px; }
+.appLayout .sectionTitle { font-family: var(--display); color: var(--ink); font-size: clamp(1.75rem,3.1vw,2.45rem); font-weight: 750; letter-spacing: -.045em; line-height: 1.2; margin: 0; }
+.appLayout .sectionTitle em { color: inherit; }
+.appLayout .appLead { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 9px 0 0; }
+.appLayout .panel, .appLayout .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: none; padding: clamp(18px,3vw,28px); backdrop-filter: none; }
+.appLayout .learningSettings { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.4fr) auto; align-items: end; gap: 14px; padding-bottom: 22px; margin-bottom: 0; border-bottom: 1px solid var(--border); }
+.appLayout .settingField { min-width: 0; }
+.appLayout :is(.langLabel,.fieldLabel) { display: block; padding: 0; color: var(--silver); margin: 0 0 7px; font-size: 13px; font-weight: 650; letter-spacing: 0; text-transform: none; }
+.appLayout :is(.langSelect,.translateSelect,.textarea,.roadmapTrack select) { border: 1px solid var(--border); border-radius: 8px; background-color: var(--surface-low); color: var(--ink); font-family: var(--serif); font-size:14px; line-height: 1.55; font-weight: 400; min-width: 0; }
+.appLayout .langSelect { width: 100%; min-height: 44px; padding: 9px 32px 9px 12px; }
+.appLayout .voicePreviewBtn { min-height: 44px; white-space: nowrap; }
+.appLayout .textarea { padding: 13px 14px; margin: 0; width: 100%; resize: vertical; }
+.appLayout .textarea::placeholder { color: #8f9db1; }
+.appLayout .textareaCode { font-family: "SFMono-Regular", Consolas, monospace; }
+.appLayout :is(.tabs,.studyTabs) { display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch; margin: 0 0 22px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; padding: 0; }
+.appLayout :is(.tab,.studyTabs .modeTab) { flex: 0 1 auto; min-width: 0; font-size: 13px; line-height: 1.4; padding: 15px 0 12px; border: 0; border-radius: 0; border-bottom: 2px solid transparent; color: var(--muted); background: transparent; font-weight: 600; white-space: normal; }
+.appLayout :is(.tabActive,.studyTabs .modeTabActive) { border-bottom-color: var(--accent); background: transparent; color: var(--accent-strong); box-shadow: none; }
+.appLayout .topicSuggestions { margin: 10px 0 19px; font-size: 12px; }
+.appLayout .topicSuggestions summary, .appLayout .voiceHelp summary, .appLayout .roadmapDetails summary, .appLayout .completedTopics summary { cursor: pointer; color: var(--accent); font-weight: 550; }
+.appLayout .topicSuggestions .chips { margin: 10px 0 0; }
+.appLayout .chip { border-radius: 6px; font-size: 12px; padding: 7px 10px; color: var(--silver); background: var(--surface-low); border-color: var(--border); }
+.appLayout .formatField { max-width: 290px; margin-bottom: 20px; }
+.appLayout .actionsRow { align-items: center; gap: 10px; }
+.appLayout :is(.primaryBtn,.downloadBtn) { border-radius: 8px; background: #b0baff; color: #111a34; box-shadow: none; padding: 11px 20px; font-size: 14px; font-weight: 700; }
+.appLayout .primaryBtn:hover:not(:disabled), .appLayout .downloadBtn:hover { transform: none; background: #c8d0ff; box-shadow: none; }
+.appLayout :is(.micBtn,.readBtn,.tinyBtn,.modeBtn) { border: 1px solid #43516a; border-radius: 8px; background: #202a3a; color: var(--silver); padding: 9px 13px; font-size: 13px; font-weight: 600; box-shadow: none; min-width: 0; }
+.appLayout .micBtn { padding: 11px 18px; }
+.appLayout .micBtnOn { color: var(--bad); border-color: var(--bad); background: var(--bad-bg); }
+.appLayout :is(.micBtn,.readBtn,.tinyBtn,.modeBtn):hover:not(:disabled) { transform: none; background: #29374b; color: var(--ink); }
+.appLayout .voiceHelp { margin-top: 18px; color: var(--muted); font-size: 12px; }
+.appLayout .voiceHelp .hint { margin: 8px 0 0; }
+.appLayout .hint { font-size: 13px; letter-spacing: 0; color: var(--muted); }
+.appLayout .cardTitle { color: var(--ink); font-family: var(--display); font-size: clamp(1.25rem,2.4vw,1.65rem); font-weight: 700; letter-spacing: -.025em; line-height: 1.45; }
+.appLayout .lessonText { color: var(--ink); font-size: 16px; font-weight: 400; line-height: 1.85; max-width: 76ch; overflow-wrap: anywhere; }
+.appLayout .lessonCard { padding: clamp(18px,3vw,32px); }
+.appLayout .quiz, .appLayout .followBox { background: var(--surface-low); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+.appLayout :is(.followTitle,.quizTitle,.followWho,.translatedTitle) { text-transform: none; font-weight: 700; letter-spacing: 0; font-size: 14px; color: var(--silver); }
+.appLayout .quizQ { font-weight: 600; font-size: 16px; }
+.appLayout .followHint { color: var(--muted); font-size: 13px; }
+.appLayout .followItem { background: var(--surface); border-color: var(--border); border-radius: 8px; }
+.appLayout .option { border-color: var(--border); background: var(--surface); border-radius: 8px; font-size: 14px; }
+.appLayout .optionCorrect { background: var(--good-bg); border-color: var(--good); }
+.appLayout .optionWrong { background: var(--bad-bg); border-color: var(--bad); }
+.appLayout .option:hover:not(:disabled) { transform: none; }
+.appLayout .translateRow { border-color: var(--border); padding-top: 15px; margin-top: 20px; }
+.appLayout .translateLabel { color: var(--muted); font-size: 13px; letter-spacing: 0; }
+.appLayout .footer { margin-top: 25px; border-color: var(--border); color: var(--muted); font-size: 12px; padding: 16px 0 0; }
+.appLayout .dashboardGrid { gap: 12px; margin: 0 0 18px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.appLayout .dashCard { text-align: left; background: var(--surface); border: 1px solid var(--border); padding: 18px 20px; border-radius: 12px; gap: 3px; }
+.appLayout .dashNum { color: var(--ink); font-size: 28px; font-weight: 750; line-height: 1.2; }
+.appLayout .dashLabel { color: var(--muted); font-size: 12px; }
+.appLayout .completedTopics { font-size: 13px; margin: 12px 0; }
+.appLayout .roadmapBox { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin: 0 0 18px; padding: clamp(18px,3vw,26px); }
+.appLayout .roadmapHead h2 { font-size: 20px; font-weight: 700; letter-spacing: -.025em; margin: 4px 0; }
+.appLayout .roadmapNext { border-color: #48577f; background: #232e49; }
+.appLayout .roadmapNext p { margin: 0; }
+.appLayout .roadmapNext .roadmapNextLabel { text-transform: none; letter-spacing: 0; font-size: 12px; }
+.appLayout .roadmapDetails { margin-top: 12px; font-size: 13px; }
+.appLayout .roadmapDetails .roadmapList { margin-top: 12px; }
+.appLayout .roadmapRow { background: var(--surface-low); border-color: var(--border); }
+.appLayout .roadmapFoot { margin-bottom: 0; }
+.appLayout #study-lab .panel > .primaryBtn { margin-top: 18px; }
+.appLayout #study-lab .fieldLabel { margin-top: 14px; }
+.appLayout #study-lab .langPicker { min-width: 200px; }
+.appLayout .questArray { display: flex; gap: 9px; flex-wrap: wrap; margin: 14px 0; }
+.appLayout .questArray .option { min-width: 52px; padding: 12px; text-align: center; font-size: 18px; font-weight: 650; }
+.appLayout .questArray + .lessonText { margin-top: 12px; }
+.appLayout #study-lab .quizTitle { margin-top: 20px; }
+.appLayout .comic, .appLayout .recap { border: none; background: transparent; box-shadow: none; padding: 24px 0 0; margin: 0; backdrop-filter: none; }
+.appLayout :is(.comicTitle,.recapTitle,.modalTitle) { font-family: var(--display); font-size: clamp(1.35rem,3vw,1.9rem); font-weight: 700; line-height: 1.4; }
+.appLayout .comicPanel { box-shadow: none; border-radius: 12px; overflow: hidden; }
+.appLayout .comicArt { font-size: 65px; }
+.appLayout .comicScene { height: 120px; }
+.appLayout .bubble { font-size: 14px; line-height: 1.7; }
+.appLayout .bubbleWho { letter-spacing: 0; text-transform: none; font-size: 12px; }
+.appLayout .paper { font-family: "Caveat", "Kalam", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Malayalam", system-ui, cursive; }
+.appLayout .modal { background: var(--surface); border-color: var(--border); }
+.appLayout input, .appLayout button, .appLayout select, .appLayout summary { font-family: inherit; }
+.appLayout .textareaCode { font-family: "SFMono-Regular", Consolas, monospace; }
+.appLayout .reveal { opacity: 1; transform: none; }
+@media (max-width: 768px) {
+  .appLayout .sidebar { width: 100%; height: auto; padding: 12px 16px; gap: 12px; border-right: 0; border-bottom: 1px solid var(--border); overflow: visible; }
+  .appLayout .sidebar .brand { padding: 0; }
+  .appLayout .sideNav { display: flex; flex-direction: row; flex-wrap: nowrap; width: 100%; gap: 4px; }
+  .appLayout .sideNavItem { flex: 1; justify-content: center; padding: 9px 5px; font-size: 12px; gap: 6px; text-align: center; }
+  .appLayout .navIcon { width: 16px; height: 16px; }
+  .appLayout .sideStreak { display: none; }
+  .appLayout .page { padding: 0 15px 25px; }
+  .appLayout .workspaceNav { padding: 10px 0; }
+  .appLayout .appSection { padding-top: 22px; }
+  .appLayout .appHead { margin-bottom: 18px; }
+  .appLayout .learningSettings { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; padding-bottom: 14px; }
+  .appLayout .voicePreviewBtn { grid-column: 2; min-height: 36px; justify-self: start; font-size: 12px; padding: 7px 10px; }
+  .appLayout .tabs, .appLayout .studyTabs { gap: 12px; margin-bottom: 18px; }
+  .appLayout .tab, .appLayout .studyTabs .modeTab { font-size: 12px; padding: 12px 0 9px; }
+  .appLayout .lessonText { font-size: 15px; }
+  .appLayout .dashCard { padding: 13px 10px; }
+  .appLayout .dashNum { font-size: 24px; }
+  .appLayout .dashLabel { font-size: 11px; }
+}
+@media (max-width: 390px) {
+  .appLayout .learningSettings { grid-template-columns: 1fr; }
+  .appLayout .voicePreviewBtn { grid-column: auto; }
+  .appLayout .tabs, .appLayout .studyTabs { gap: 10px; }
+}
+.appLayout .studyAnswer { color: var(--silver); line-height: 1.8; font-size: 15px; overflow-wrap: anywhere; }
+.appLayout .studyAnswer > :first-child { margin-top: 0; }
+.appLayout .studyAnswer > :last-child { margin-bottom: 0; }
+.appLayout .studyAnswer h3 { color: var(--ink); font-size: 17px; line-height: 1.5; margin: 22px 0 8px; }
+.appLayout .studyAnswer p, .appLayout .studyAnswer ul, .appLayout .studyAnswer ol { margin: 0 0 12px; }
+.appLayout .studyAnswer ul, .appLayout .studyAnswer ol { padding-left: 23px; }
+.appLayout .studyAnswer li { margin: 4px 0; }
+.appLayout .studyAnswer code { font-family: Consolas, monospace; font-size: .9em; background: var(--surface-low); border-radius: 4px; padding: 2px 4px; }
+.appLayout .studyAnswer pre { padding: 14px; background: var(--surface-low); border: 1px solid var(--border); overflow-x: auto; border-radius: 8px; }
+.appLayout .studyAnswer pre code { padding: 0; }
