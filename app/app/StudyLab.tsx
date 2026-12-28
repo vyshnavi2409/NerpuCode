@@ -8,7 +8,7 @@ type Lesson = { title: string; lesson: string };
 type Assessment = { level: string; confidence: number; transfer: boolean | null };
 type Dictation = { text: string; transcript: string; degraded: boolean };
 const QUEST: Lesson = {
-  title: "Duplicate Hunt: hash sets",
+  title: "Hash sets (sample concept)",
   lesson: "Scan an array from left to right. Keep a set of numbers you have already seen. Before adding a number, check whether it is already in the set. If it is, a duplicate exists. Otherwise, add it and continue. If the scan finishes with no match, there are no duplicates. A hash set typically gives O(n) time and O(n) extra space.",
 };
 
@@ -25,7 +25,7 @@ async function api<T>(url: string, body: Record<string, unknown> | FormData, sig
 
 export default function StudyLab({ lesson, initialLanguage }: { lesson: Lesson | null; initialLanguage: string }) {
   const [lang, setLang] = useState(initialLanguage);
-  const [active, setActive] = useState<"quest" | "teachback" | "coach" | "document">("quest");
+  const [active, setActive] = useState<"teachback" | "coach" | "document">("teachback");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [recording, setRecording] = useState(false);
@@ -38,9 +38,6 @@ export default function StudyLab({ lesson, initialLanguage }: { lesson: Lesson |
   const [notes, setNotes] = useState("");
   const [jobToken, setJobToken] = useState("");
   const [docLanguage, setDocLanguage] = useState(initialLanguage);
-  const [step, setStep] = useState(0);
-  const [choice, setChoice] = useState<number | null>(null);
-  const [won, setWon] = useState(false);
   const [useQuest, setUseQuest] = useState(!lesson);
   const [rawUnavailable, setRawUnavailable] = useState(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -49,11 +46,8 @@ export default function StudyLab({ lesson, initialLanguage }: { lesson: Lesson |
   const requestRef = useRef<AbortController | null>(null);
   const mountedRef = useRef(true);
   const currentLesson = useQuest || !lesson ? QUEST : lesson;
-  const numbers = [4, 2, 7, 2];
-  const states = ["Seen: ∅. Check 4, then add it.", "Seen: {4}. Check 2, then add it.", "Seen: {4, 2}. Check 7, then add it.", "Seen: {4, 2, 7}. 2 is already present!"];
   useEffect(() => {
     mountedRef.current = true;
-    try { setWon(localStorage.getItem("nerpucode-duplicate-quest-won") === "true"); } catch {}
     return () => {
       mountedRef.current = false;
       requestRef.current?.abort();
@@ -184,8 +178,8 @@ export default function StudyLab({ lesson, initialLanguage }: { lesson: Lesson |
   return <section className="appSection" id="study-lab">
     <div className="appHead">
       <div>
-        <p className="kicker">Study lab · DSA Quest</p>
-        <h1 className="sectionTitle">Learn, practice, level up.</h1>
+        <p className="kicker">Study tools</p>
+        <h1 className="sectionTitle">Practice with Sarvam AI</h1>
         <p className="appLead">Teach back what you learned, debug your code, and turn your notes into practice.</p>
       </div>
       <div className="langPicker">
@@ -197,34 +191,13 @@ export default function StudyLab({ lesson, initialLanguage }: { lesson: Lesson |
     </div>
     <div className="panel">
       <div className="actionsRow" role="group" aria-label="Study tools">
-        {([["quest", "⚔ DSA Quest"], ["teachback", "🎙 Teach it back"], ["coach", "💻 Code coach"], ["document", "📄 Scan notes"]] as const).map(([key, label]) =>
+        {([["teachback", "🎙 Teach it back"], ["coach", "💻 Code coach"], ["document", "📄 Scan notes"]] as const).map(([key, label]) =>
           <button key={key} type="button" className={active === key ? "modeTab modeTabActive" : "modeTab"} disabled={recording || busy} onClick={() => chooseTab(key)}>{label}</button>
         )}
       </div>
-      {active === "quest" && <>
-        <h2 className="cardTitle">Duplicate Hunt · Hash sets</h2>
-        <p className="lessonText">Can you catch the first repeated value? Walk through the algorithm and then make your move.</p>
-        <div className="options" aria-label="Array">
-          {numbers.map((n, i) => <span key={i} className={"option" + (i === step ? " optionCorrect" : "")}>{n}</span>)}
-        </div>
-        <p className="lessonText">{states[step]}</p>
-        <div className="actionsRow">
-          <button type="button" className="tinyBtn" disabled={step === 0} onClick={() => setStep(step - 1)}>Previous</button>
-          <button type="button" className="tinyBtn" disabled={step === 3} onClick={() => setStep(step + 1)}>Next step</button>
-          <span>{step + 1} of 4</span>
-        </div>
-        <h3 className="quizTitle">Battle: which value is detected twice first?</h3>
-        <div className="options">
-          {[4, 2, 7].map((n) => <button type="button" key={n} className={"option" + (choice === n ? (n === 2 ? " optionCorrect" : " optionWrong") : "")}
-            onClick={() => { setChoice(n); if (n === 2) { setWon(true); try { localStorage.setItem("nerpucode-duplicate-quest-won", "true"); } catch {} } }}>{n}</button>)}
-        </div>
-        {choice !== null && <p role="status" className={choice === 2 ? "feedback feedbackGood" : "feedback feedbackBad"}>{choice === 2 ? "Correct. You caught the duplicate! +100 XP." : "Not quite. Look at what is already in the set at the last step."}</p>}
-        <p className="progress">★ {won ? 100 : 0} XP · Duplicate Hunt {won ? "completed" : "in progress"}</p>
-        <button type="button" className="primaryBtn" onClick={() => { setUseQuest(true); chooseTab("teachback"); }}>Explain your approach with voice and Prism</button>
-      </>}
       {active === "teachback" && <>
         <h2 className="cardTitle">Teach it back</h2>
-        {lesson && <label className="fieldLabel"><input type="checkbox" checked={useQuest} disabled={busy || recording} onChange={(e) => { setUseQuest(e.target.checked); setAssessment(null); }} /> Use the DSA quest instead of your current lesson</label>}
+        {lesson && <label className="fieldLabel"><input type="checkbox" checked={useQuest} disabled={busy || recording} onChange={(e) => { setUseQuest(e.target.checked); setAssessment(null); }} /> Use the sample hash set concept instead of your current lesson</label>}
         <p className="followHint">Topic: {currentLesson.title}. Explain the main idea and give one example, as if teaching a friend.</p>
         <p className="followHint">Your recording goes to Sarvam Dictate for transcription only after you press Record. Review the text before sending it to Prism.</p>
         <div className="actionsRow">

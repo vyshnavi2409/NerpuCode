@@ -338,6 +338,9 @@ export default function Home() {
       if (window.location.hash === "#battlequest") {
         setBattleOpened(true);
         setView("battle");
+      } else if (window.location.hash === "#study-tools") {
+        setBattleOpened(true);
+        setView("study");
       } else if (window.location.hash === "#learn") {
         setView("learn");
       }
@@ -351,7 +354,9 @@ export default function Home() {
     if (!hydrated) return;
     if (view === "battle") {
       window.history.replaceState(null, "", "/app#battlequest");
-    } else if (window.location.hash === "#battlequest") {
+    } else if (view === "study") {
+      window.history.replaceState(null, "", "/app#study-tools");
+    } else if (window.location.hash === "#battlequest" || window.location.hash === "#study-tools") {
       window.history.replaceState(null, "", "/app#learn");
     }
   }, [view, hydrated]);
@@ -1276,10 +1281,7 @@ export default function Home() {
           <button type="button" className={view === "learn" || view === "comic" || view === "notes" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => { stopAudio(); setView("learn"); }}>
             📚 Learn
           </button>
-          <button type="button" className={view === "study" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => { stopAudio(); setView("study"); }}>
-            ⚔ DSA Quest &amp; Study Lab
-          </button>
-          <button type="button" className={view === "battle" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => { stopAudio(); setBattleOpened(true); setView("battle"); }}>
+          <button type="button" className={view === "battle" || view === "study" ? "sideNavItem sideNavActive" : "sideNavItem"} onClick={() => { stopAudio(); setBattleOpened(true); setView("battle"); }}>
             🎮 BattleQuest
           </button>
         </nav>
@@ -1290,8 +1292,15 @@ export default function Home() {
       <main className="page">
       <div className="bg workspaceBg" aria-hidden="true" />
       <header className="nav workspaceNav">
-        <span className="workspaceLocation">{view === "dashboard" ? "Dashboard" : view === "battle" ? "BattleQuest" : view === "study" ? "DSA Quest & Study Lab" : view === "comic" ? "Learn / Comic" : view === "notes" ? "Learn / Notes" : "Learn"}</span>
+        <span className="workspaceLocation">{view === "dashboard" ? "Dashboard" : view === "battle" ? "BattleQuest" : view === "study" ? "BattleQuest / Study tools" : view === "comic" ? "Learn / Comic" : view === "notes" ? "Learn / Notes" : "Learn"}</span>
         <div className="navRight">
+          {(view === "battle" || view === "study") && (
+            <button type="button" className="feedbackBtn" onClick={() => {
+              stopAudio();
+              setBattleOpened(true);
+              setView(view === "battle" ? "study" : "battle");
+            }}>{view === "battle" ? "Study tools" : "Back to BattleQuest"}</button>
+          )}
           <button
             type="button"
             className="feedbackBtn"
