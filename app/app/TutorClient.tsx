@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { LANGUAGES, isLanguageCode, parseVoiceIntent } from "../lib/voice-intent";
 import { dayStr, rescheduleReview } from "../lib/review-state";
 import StudyLab from "./StudyLab";
+import LearningRoadmap from "./LearningRoadmap";
+import { isRoadmapTrack, readRoadmapProgress, recordRoadmapEvent, roadmapTopicId, type RoadmapProgress, type RoadmapTrack } from "../lib/learning-roadmap";
 import { hasDistinctQuizOptions } from "../lib/quiz-options";
 
 type Tab = "lesson" | "explain" | "playground";
@@ -19,6 +21,7 @@ type LessonResult = {
   title: string;
   lesson: string;
   quiz: Quiz | null;
+  roadmapId?: string;
 };
 
 type Translated = { label: string; text: string; code: string };
@@ -44,6 +47,7 @@ type ReviewItem = {
   explanation: string;
   due: string;
   stage: number;
+  roadmapId?: string;
 };
 
 const AVATARS = [
@@ -119,6 +123,7 @@ const CHIPS = [
 const DONE_KEY = "nerpucode-done";
 const STREAK_KEY = "nerpucode-streak";
 const SCORE_KEY = "nerpucode-lastscore";
+const ROADMAP_KEY = "nerpucode-roadmap-v1";
 
 function errorText(err: unknown, fallback: string): string {
   return err instanceof Error && err.message ? err.message : fallback;
@@ -151,6 +156,8 @@ export default function Home() {
   const [lastStudyDate, setLastStudyDate] = useState("");
   const [lastScore, setLastScore] = useState<number | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const [roadmapTrack, setRoadmapTrack] = useState<RoadmapTrack>("web");
+  const [roadmapProgress, setRoadmapProgress] = useState<RoadmapProgress>({});
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [voiceMode, setVoiceMode] = useState(false);
@@ -224,6 +231,14 @@ export default function Home() {
     } catch {
       // ignore bad storage data
     }
+    try {
+      const raw = localStorage.getItem(ROADMAP_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (isRoadmapTrack(saved?.track)) setRoadmapTrack(saved.track);
+        setRoadmapProgress(readRoadmapProgress(saved?.progress));
+      }
+    } catch {}
     setHydrated(true);
   }, []);
 
@@ -274,6 +289,11 @@ export default function Home() {
       // ignore bad storage data
     }
   }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try { localStorage.setItem(ROADMAP_KEY, JSON.stringify({ track: roadmapTrack, progress: roadmapProgress })); } catch {}
+  }, [roadmapTrack, roadmapProgress, hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -432,6 +452,14 @@ export default function Home() {
     setError("");
   }
 
+  function openRoadmapTopic(prompt: string) {
+    resetResult();
+    setTab("lesson");
+    setLearnMode("lesson");
+    setTopic(prompt);
+    setView("learn");
+  }
+
   function changeLanguage(next: string) {
     resetResult();
     setLang(next);
@@ -479,7 +507,9 @@ export default function Home() {
         title: typeof data.title === "string" && data.title ? data.title : cleanTopic,
         lesson: typeof data.lesson === "string" ? data.lesson : "",
         quiz,
+        roadmapId: roadmapTopicId(cleanTopic),
       };
+      if (next.lesson.trim()) setRoadmapProgress((prev) => recordRoadmapEvent(prev, next.roadmapId, "studied"));
       lastLessonTopic.current = cleanTopic;
       setResult(next);
       if (learnMode === "comic") {
@@ -642,8 +672,10 @@ export default function Home() {
 
   function pick(index: number) {
     const quiz = result?.quiz;
-    if (!quiz || !result || selected !== null) return;
+    if (!quiz || !result || selected !== null || !hasDistinctQuizOptions(quiz.options) || !Number.isInteger(index) || index < 0 || index >= quiz.options.length || !Number.isInteger(quiz.answerIndex) || quiz.answerIndex < 0 || quiz.answerIndex >= quiz.options.length) return;
     setSelected(index);
+    const roadmapId = result.roadmapId ?? roadmapTopicId(result.title);
+    setRoadmapProgress((prev) => recordRoadmapEvent(prev, roadmapId, index === quiz.answerIndex ? "correct" : "wrong"));
     if (index === quiz.answerIndex) {
       const title = result.title;
       setDone((prev) => (prev.includes(title) ? prev : [...prev, title]));
@@ -673,6 +705,7 @@ export default function Home() {
           explanation: quiz.explanation,
           due: dayStr(1),
           stage: 0,
+          roadmapId,
         },
       ]);
     }
@@ -1167,6 +1200,7 @@ export default function Home() {
     setAnsweredReview(now);
     setReviewAnswer(index);
     setReviews((prev) => rescheduleReview(prev, now, index));
+    setRoadmapProgress((prev) => recordRoadmapEvent(prev, now.roadmapId ?? roadmapTopicId(now.topic), index === now.answerIndex ? "correct" : "wrong"));
   }
 
   function nextReview() {
@@ -1721,6 +1755,7 @@ export default function Home() {
                 {done.join(", ")}
               </p>
             )}
+            <LearningRoadmap track={roadmapTrack} progress={roadmapProgress} done={done} onTrack={setRoadmapTrack} onLearn={openRoadmapTopic} />
             {reviewNow ? (
               <div className="followBox">
                 <p className="followTitle">

@@ -19,6 +19,7 @@ Built for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) — Track 4: 
 - **Translate.** Translates the answer into another Indian language with Sarvam Translate.
 - **11 languages.** Telugu, Hindi, English, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Odia and Punjabi.
 - **Progress.** Finished topics, quiz feedback, streaks and missed questions are saved in your browser. No account is needed.
+- **Personalized learning roadmap.** Choose a full-stack, AI, or DSA path in Dashboard. The next recommendation prioritizes a missed quiz, then the next unfinished topic. Passed quizzes advance the path; lessons without quiz answers are marked for practice. Topic progress and quiz accuracy remain on the device.
 - **Adaptive practice.** A wrong answer prompts a simpler explanation next time and queues the question for spaced review (1, 3 and 7 days).
 - **Follow-up questions.** Ask for more detail after a lesson or generate another quiz.
 - **Playground.** Try HTML, CSS and JavaScript in an isolated browser preview.
@@ -85,7 +86,7 @@ The API key stays on the server. Requests have a 30-second abort signal, bounded
 1. Ask a coding question in Telugu by voice; verify the transcript keeps technical English words.
 2. Listen to the answer; stop playback during a request; translate to another language and listen.
 3. Answer a quiz wrongly and verify that the next explanation adapts. Open a due review and ensure the feedback stays with that question until Next.
-4. Generate a comic and save a notes PNG. Try the browser playground.
+4. Open Dashboard, choose a roadmap path, start a topic, answer its quiz, and confirm that the next recommendation adapts. Generate a comic and save a notes PNG. Try the browser playground.
 5. Test all 11 supported audio languages and check the public demo in an incognito window.
 
 Add the verified public deployment URL, screenshot(s) and demo video here before the final hackathon submission.

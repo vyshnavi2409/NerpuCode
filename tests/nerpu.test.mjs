@@ -78,3 +78,40 @@ test("quiz options must be distinct, nonempty strings", () => {
   assert.equal(hasDistinctQuizOptions(["A", "B", "C", 4]), false);
   assert.equal(hasDistinctQuizOptions(["అవును", "కాదు", "అవును", "తెలియదు"]), false);
 });
+
+import { roadmapTopicId, roadmapFor, recordRoadmapEvent, readRoadmapProgress, isRoadmapTrack } from "../app/lib/learning-roadmap.ts";
+test("roadmap starts at foundations, marks practice, then advances after a correct quiz", () => {
+  let progress = {};
+  assert.equal(roadmapFor("web", progress).recommended.id, "web-html");
+  progress = recordRoadmapEvent(progress, roadmapTopicId("What is HTML?"), "studied");
+  assert.equal(roadmapFor("web", progress).recommended.state, "practice");
+  progress = recordRoadmapEvent(progress, "web-html", "correct");
+  const plan = roadmapFor("web", progress);
+  assert.equal(plan.completed, 1);
+  assert.equal(plan.recommended.id, "web-css");
+  assert.equal(plan.accuracy, 100);
+});
+test("roadmap prioritizes a missed quiz, then moves forward after a successful review", () => {
+  let p = recordRoadmapEvent({}, "dsa-array", "wrong");
+  assert.equal(roadmapFor("dsa", p).recommended.id, "dsa-array");
+  assert.equal(roadmapFor("dsa", p).recommended.state, "review");
+  p = recordRoadmapEvent(p, "dsa-array", "correct");
+  assert.equal(roadmapFor("dsa", p).recommended.id, "dsa-complexity");
+  assert.equal(roadmapFor("dsa", p).accuracy, 50);
+  assert.equal(roadmapFor("web", p).attempts, 0);
+});
+test("roadmap respects legacy completions, uses stable topic IDs and rejects corrupt storage", () => {
+  assert.equal(roadmapTopicId(" WHAT IS HTML? "), "web-html");
+  assert.equal(roadmapTopicId("How do HTML and React compare?"), undefined);
+  assert.equal(roadmapFor("web", {}, ["HTML"]).recommended.id, "web-css");
+  assert.deepEqual(readRoadmapProgress({ "web-html": { studied: true, attempts: 2, correct: 3, last: true } }), {});
+  assert.deepEqual(readRoadmapProgress({ "web-html": { studied: true, attempts: 1, correct: 1, last: true }, fake: {} }), { "web-html": { studied: true, attempts: 1, correct: 1, last: true } });
+  assert.equal(isRoadmapTrack("dsa"), true);
+  assert.equal(isRoadmapTrack("fake"), false);
+});
+test("wrong quiz after a previous pass requires revision", () => {
+  const p = recordRoadmapEvent(recordRoadmapEvent({}, "ai-basics", "correct"), "ai-basics", "wrong");
+  assert.equal(roadmapFor("ai", p).completed, 0);
+  assert.equal(roadmapFor("ai", p).recommended.state, "review");
+  assert.equal(roadmapFor("ai", p).accuracy, 50);
+});
