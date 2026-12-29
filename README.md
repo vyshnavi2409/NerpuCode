@@ -18,6 +18,7 @@ Built for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) — Track 4: 
 - **Listen.** Reads the lesson aloud with Sarvam text-to-speech. Nova, Riya, Guru and Mitra each use a different Bulbul voice; preview any tutor in the chosen language before starting a lesson.
 - **Translate.** Translates the answer into another Indian language with Sarvam Translate.
 - **11 languages.** Telugu, Hindi, English, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Odia and Punjabi.
+- **Feedback.** Submit follow-up and voice ratings with optional comments. On the Netlify deployment, submissions are stored privately in Netlify Forms (project dashboard → Forms → nerpucode-feedback); no account or email is required. The host must enable form detection and deploy the static `public/__forms.html` skeleton. Local or non-Netlify hosts need equivalent form processing.
 - **Progress.** Finished topics, quiz feedback, streaks and missed questions are saved in your browser. No account is needed.
 - **Personalized learning roadmap.** Choose a full-stack, AI, or DSA path in Dashboard. The next recommendation prioritizes a missed quiz, then the next unfinished topic. Passed quizzes advance the path; lessons without quiz answers are marked for practice. Topic progress and quiz accuracy remain on the device.
 - **Adaptive practice.** A wrong answer prompts a simpler explanation next time and queues the question for spaced review (1, 3 and 7 days).

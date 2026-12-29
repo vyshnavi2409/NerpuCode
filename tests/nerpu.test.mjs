@@ -222,3 +222,24 @@ test("lesson request reports a clear message after the second network failure", 
   }, async () => {}), /Could not connect to the tutor/);
   assert.equal(calls, 2);
 });
+
+import { feedbackPayload, submitFeedback } from "../app/lib/feedback-form.ts";
+test("feedback sends exactly the registered fields, supports not tried, and rejects incomplete ratings", async () => {
+  const input = { understood: "Mostly", voice: "Not tried", comments:" Useful! ", language:"Telugu", tutor:"Nova" };
+  assert.deepEqual(Object.fromEntries(feedbackPayload(input)), {
+    "form-name":"nerpucode-feedback","bot-field":"",understood:"Mostly",voice:"Not tried",comments:"Useful!",language:"Telugu",tutor:"Nova"
+  });
+  assert.throws(() => feedbackPayload({...input, voice:""}), /answer both/);
+  assert.throws(() => feedbackPayload({...input, comments:"a".repeat(1501)}), /1,500/);
+  let count = 0;
+  await submitFeedback(input, async (url, init) => {
+    count++;
+    assert.equal(url, "/__forms.html");
+    assert.equal(init.method, "POST");
+    assert.equal(init.headers["Content-Type"], "application/x-www-form-urlencoded");
+    assert.equal(new URLSearchParams(init.body).get("form-name"), "nerpucode-feedback");
+    return new Response("OK");
+  });
+  assert.equal(count, 1);
+  await assert.rejects(submitFeedback(input, async () => new Response("Failed", {status:500})), /could not be saved/);
+});

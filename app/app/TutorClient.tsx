@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { fetchLesson } from "../lib/lesson-fetch";
+import { submitFeedback, UNDERSTANDING_RATINGS, VOICE_RATINGS } from "../lib/feedback-form";
 import { LANGUAGES, isLanguageCode, parseVoiceIntent } from "../lib/voice-intent";
 import { dayStr, rescheduleReview } from "../lib/review-state";
 import StudyLab from "./StudyLab";
@@ -183,6 +184,10 @@ export default function Home() {
   const [fbVoice, setFbVoice] = useState("");
   const [fbMore, setFbMore] = useState("");
   const [fbMsg, setFbMsg] = useState("");
+  const [fbSending, setFbSending] = useState(false);
+  const [fbSaved, setFbSaved] = useState(false);
+  const feedbackPending = useRef(false);
+  const feedbackTrap = useRef("");
   const [avatar, setAvatar] = useState<TutorId>("nova");
   const avatarRef = useRef<TutorId>("nova");
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
@@ -1265,18 +1270,27 @@ export default function Home() {
     setReviewAnswer(null);
   }
 
-  async function copyFeedback() {
-    const lines = [
-      "NerpuCode feedback",
-      `1. Did NerpuCode understand your follow-up? ${fbUnderstood || "Not answered"}`,
-      `2. Did the voice sound natural in your language? ${fbVoice || "Not answered"}`,
-    ];
-    if (fbMore.trim()) lines.push(`More: ${fbMore.trim()}`);
+  async function sendFeedback() {
+    if (feedbackPending.current || fbSaved || !fbUnderstood || !fbVoice) return;
+    feedbackPending.current = true;
+    setFbSending(true);
+    setFbMsg("");
     try {
-      await navigator.clipboard.writeText(lines.join("\n"));
-      setFbMsg("Copied. Paste it in your post or message.");
+      await submitFeedback({
+        understood: fbUnderstood, voice: fbVoice, comments: fbMore,
+        language: currentLang.label, tutor: currentAvatar.name, honeypot: feedbackTrap.current,
+      });
+      setFbSaved(true);
+      setFbUnderstood("");
+      setFbVoice("");
+      setFbMore("");
+      feedbackTrap.current = "";
+      setFbMsg("Thank you! Your feedback has been submitted.");
     } catch {
-      setFbMsg("Could not copy. Select the text and copy it by hand.");
+      setFbMsg("Could not confirm your feedback was saved. Check your connection and try again.");
+    } finally {
+      feedbackPending.current = false;
+      setFbSending(false);
     }
   }
 
@@ -1350,6 +1364,7 @@ export default function Home() {
             className="feedbackBtn"
             onClick={() => {
               setFbMsg("");
+              setFbSaved(false);
               setFeedbackOpen(true);
             }}
           >
@@ -2025,59 +2040,54 @@ export default function Home() {
           aria-modal="true"
           aria-label="Feedback"
           onClick={(event) => {
-            if (event.target === event.currentTarget) setFeedbackOpen(false);
+            if (!fbSending && event.target === event.currentTarget) setFeedbackOpen(false);
           }}
         >
           <div className="modal">
             <div className="modalHead">
               <h2 className="modalTitle">Feedback</h2>
-              <button type="button" className="tinyBtn" onClick={() => setFeedbackOpen(false)}>
+              <button type="button" className="tinyBtn" disabled={fbSending} onClick={() => setFeedbackOpen(false)}>
                 Close
               </button>
             </div>
-            <p className="modalQ">1. Did NerpuCode understand your follow-up?</p>
-            <div className="modalOpts">
-              {["Yes", "Mostly", "No"].map((o) => (
-                <button
-                  key={o}
-                  type="button"
-                  className={fbUnderstood === o ? "optChip optChipOn" : "optChip"}
-                  onClick={() => setFbUnderstood(o)}
-                >
-                  {o}
-                </button>
-              ))}
-            </div>
-            <p className="modalQ">2. Did the voice sound natural in your language?</p>
-            <div className="modalOpts">
-              {["Yes", "Okay", "No"].map((o) => (
-                <button
-                  key={o}
-                  type="button"
-                  className={fbVoice === o ? "optChip optChipOn" : "optChip"}
-                  onClick={() => setFbVoice(o)}
-                >
-                  {o}
-                </button>
-              ))}
-            </div>
-            <textarea
-              className="textarea modalText"
-              rows={3}
-              aria-label="More feedback"
-              placeholder="Anything else? (optional)"
-              value={fbMore}
-              onChange={(event) => setFbMore(event.target.value)}
-            />
-            <div className="modalActions">
-              <button type="button" className="primaryBtn" onClick={copyFeedback}>
-                Copy feedback
-              </button>
-              <button type="button" className="tinyBtn" onClick={() => setFeedbackOpen(false)}>
-                Close
-              </button>
-            </div>
-            {fbMsg && <p className="modalMsg">{fbMsg}</p>}
+            {fbSaved ? (
+              <p className="modalMsg feedbackGood" role="status">{fbMsg}</p>
+            ) : (
+              <form name="nerpucode-feedback" method="post" onSubmit={(event) => { event.preventDefault(); void sendFeedback(); }}>
+                <input type="hidden" name="form-name" value="nerpucode-feedback" />
+                <input type="hidden" name="understood" value={fbUnderstood} />
+                <input type="hidden" name="voice" value={fbVoice} />
+                <input type="hidden" name="language" value={currentLang.label} />
+                <input type="hidden" name="tutor" value={currentAvatar.name} />
+                <div hidden aria-hidden="true">
+                  <label>Leave this empty <input name="bot-field" tabIndex={-1} autoComplete="off" onChange={(event) => { feedbackTrap.current = event.target.value; }} /></label>
+                </div>
+                <p className="modalQ">1. Did NerpuCode understand your follow-up?</p>
+                <div className="modalOpts" role="group" aria-label="Follow-up understanding">
+                  {UNDERSTANDING_RATINGS.map((o) => (
+                    <button key={o} type="button" className={fbUnderstood === o ? "optChip optChipOn" : "optChip"}
+                      aria-pressed={fbUnderstood === o} disabled={fbSending} onClick={() => setFbUnderstood(o)}>{o}</button>
+                  ))}
+                </div>
+                <p className="modalQ">2. Did the voice sound natural in your language?</p>
+                <div className="modalOpts" role="group" aria-label="Voice naturalness">
+                  {VOICE_RATINGS.map((o) => (
+                    <button key={o} type="button" className={fbVoice === o ? "optChip optChipOn" : "optChip"}
+                      aria-pressed={fbVoice === o} disabled={fbSending} onClick={() => setFbVoice(o)}>{o}</button>
+                  ))}
+                </div>
+                <textarea className="textarea modalText" rows={3} name="comments" aria-label="More feedback"
+                  placeholder="Anything else? (optional)" maxLength={1500} disabled={fbSending} value={fbMore}
+                  onChange={(event) => setFbMore(event.target.value)} />
+                <p className="modalMsg">Your ratings, selected language and tutor, and optional comments go to the NerpuCode team. Please don't include personal details.</p>
+                <div className="modalActions">
+                  <button type="submit" className="primaryBtn" disabled={fbSending || !fbUnderstood || !fbVoice}>
+                    {fbSending ? "Submitting…" : "Submit feedback"}
+                  </button>
+                </div>
+                {fbMsg && <p className="modalMsg feedbackBad" role="alert">{fbMsg}</p>}
+              </form>
+            )}
           </div>
         </div>
       )}
