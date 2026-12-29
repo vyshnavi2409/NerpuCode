@@ -243,3 +243,12 @@ test("feedback sends exactly the registered fields, supports not tried, and reje
   assert.equal(count, 1);
   await assert.rejects(submitFeedback(input, async () => new Response("Failed", {status:500})), /could not be saved/);
 });
+
+import { isIdentityCallback, validateAccountPassword } from "../app/lib/account-flow.ts";
+test("identity callbacks preserve normal navigation and validate new passwords", () => {
+  for (const hash of ["#access_token=x&refresh_token=y", "#confirmation_token=x", "#recovery_token=x", "#invite_token=x", "#email_change_token=x", "#error=access_denied"]) assert.equal(isIdentityCallback(hash), true);
+  for (const hash of ["#learn","#topics","#battlequest",""]) assert.equal(isIdentityCallback(hash),false);
+  assert.match(validateAccountPassword("short","short"),/8 characters/);
+  assert.match(validateAccountPassword("longpass","wrongpass"),/match/);
+  assert.equal(validateAccountPassword("longpass","longpass"),null);
+});

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { fetchLesson } from "../lib/lesson-fetch";
+import AccountLink from "./AccountLink";
 import { submitFeedback, UNDERSTANDING_RATINGS, VOICE_RATINGS } from "../lib/feedback-form";
 import { LANGUAGES, isLanguageCode, parseVoiceIntent } from "../lib/voice-intent";
 import { dayStr, rescheduleReview } from "../lib/review-state";
@@ -1370,6 +1371,7 @@ export default function Home() {
           >
             ⚙ Feedback
           </button>
+          <AccountLink />
           <a className="navCta" href="/landing.html">
             Back to home
           </a>

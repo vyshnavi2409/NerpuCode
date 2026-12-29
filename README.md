@@ -19,6 +19,7 @@ Built for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) — Track 4: 
 - **Translate.** Translates the answer into another Indian language with Sarvam Translate.
 - **11 languages.** Telugu, Hindi, English, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Odia and Punjabi.
 - **Feedback.** Submit follow-up and voice ratings with optional comments. On the Netlify deployment, submissions are stored privately in Netlify Forms (project dashboard → Forms → nerpucode-feedback); no account or email is required. The host must enable form detection and deploy the static `public/__forms.html` skeleton. Local or non-Netlify hosts need equivalent form processing.
+- **Optional accounts.** Email/password sign-in, registration with email verification, password reset, and Google sign-in/sign-up use Netlify Identity. Guests can still open the tutor. Progress is browser-local (not account-synchronized).
 - **Progress.** Finished topics, quiz feedback, streaks and missed questions are saved in your browser. No account is needed.
 - **Personalized learning roadmap.** Choose a full-stack, AI, or DSA path in Dashboard. The next recommendation prioritizes a missed quiz, then the next unfinished topic. Passed quizzes advance the path; lessons without quiz answers are marked for practice. Topic progress and quiz accuracy remain on the device.
 - **Adaptive practice.** A wrong answer prompts a simpler explanation next time and queues the question for spaced review (1, 3 and 7 days).
@@ -69,6 +70,10 @@ npm run dev
 On Windows PowerShell, use `Copy-Item .env.example .env.local` instead of `cp`. Set `SARVAM_API_KEY` in `.env.local` to a key from [Sarvam Indus](https://indus.sarvam.ai). Do not commit that file or pass the key to the browser.
 
 Open `http://localhost:3000` and select Start learning. Microphone access requires localhost or HTTPS. Run `npm test` for unit tests and `npm run build` before deploying.
+
+## Configure accounts on Netlify
+
+In the deployed project dashboard open Identity and enable it. Registration should be Open; keep email confirmation enabled. Under Registration → External providers, add Google (Netlify-managed credentials or your own OAuth credentials entered securely in the dashboard). No provider secret is committed. The landing page forwards Identity callback fragments to `/account`; the SDK completes sign-in, verification, invitations and password recovery there. The UI only enables Google when the deployed service reports it is configured. Account pages must be tested on an HTTPS deploy. If Identity is not enabled, the account page explains that and leaves guest access available.
 
 ## Architecture
 

@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NerpuCode — Learn coding by voice, in your language</title>
+<script>
+// Identity email and OAuth links can return to the site's root.
+// Keep tokens in the URL fragment; process them on the account page.
+const authHash = new URLSearchParams(location.hash.slice(1));
+if (["access_token","confirmation_token","recovery_token","invite_token","email_change_token","error","error_description"].some(key => authHash.has(key))) {
+  location.replace("/account" + location.hash);
+}
+</script>
 <meta name="description" content="NerpuCode is a voice tutor for coding. Pick a topic, ask by voice in your language, and get a lesson, a comic or handwritten notes you can hear and keep.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -171,13 +179,14 @@ h1 em{font-style:normal;color:inherit;background:none}
         <a href="#stack">The stack</a>
       </div>
       <div class="navActions">
+        <a class="liquid-glass btn btn-sm" href="/account">Sign in</a>
         <a class="liquid-glass btn btn-sm" href="/app#learn">Start learning</a>
       </div>
     </div>
   </nav>
   <div class="heroInner" id="top">
     <h1 class="animate-fade-rise">Learn coding <em>by voice,</em> in your language.</h1>
-    <p class="sub animate-fade-rise-delay">Pick a topic. Ask out loud in Telugu, Hindi, Tamil or any of 10 Indian languages plus English. NerpuCode gives you a short lesson, a four-panel comic or handwritten notes, and reads it back to you. Free. No sign-up.</p>
+    <p class="sub animate-fade-rise-delay">Pick a topic. Ask out loud in Telugu, Hindi, Tamil or any of 10 Indian languages plus English. NerpuCode gives you a short lesson, a four-panel comic or handwritten notes, and reads it back to you. Free to try as a guest. Create an account when you’re ready.</p>
     <a class="liquid-glass btn btn-lg animate-fade-rise-delay-2" href="/app#learn">Get started</a>
   </div>
   </div>

@@ -2616,3 +2616,39 @@ body {
 .appLayout .footer { color:var(--brand-muted); border-color:var(--brand-line); }
 .appLayout :is(button,a,select,input,textarea,summary):focus-visible { outline-color:#b4d7f3; }
 @media(max-width:768px){.appLayout .sidebar{border-right:0;border-bottom:1px solid var(--brand-line)}.appLayout .sectionTitle{font-size:clamp(2.1rem,8vw,2.8rem)}}
+
+/* Account flow: same ocean-blue and glass palette as NerpuCode. */
+.accountPage{min-height:100dvh;display:grid;place-items:center;padding:88px 20px 36px;position:relative;background:radial-gradient(ellipse at 76% 8%,#115477 0,transparent 57%),radial-gradient(ellipse at 10% 85%,#142d61 0,transparent 48%),#041d2d;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#f1f8ff}
+.accountBrand{position:absolute;top:24px;left:clamp(20px,5vw,64px);display:flex;align-items:center;gap:10px;font:30px "Instrument Serif",serif;color:#fff;text-decoration:none}
+.accountBrand span{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:linear-gradient(120deg,#ff9a57,#ff4f8b,#a589ff);font:700 20px "Plus Jakarta Sans",sans-serif;color:#062237}
+.accountCard{background:rgba(4,29,44,.84);border:1px solid #385c70;border-radius:24px;box-shadow:0 25px 80px #00111c77,inset 0 1px 0 #ffffff15;padding:clamp(23px,5vw,40px);max-width:460px;width:100%;backdrop-filter:blur(16px)}
+.accountKicker{font-size:.7rem;letter-spacing:.2em;color:#a5c9e3;margin:0 0 8px}
+.accountCard h1{font:400 clamp(2.5rem,7vw,3.35rem)/1.05 "Instrument Serif",serif;letter-spacing:-.03em;margin:0 0 12px;color:#fff}
+.accountLead{color:#bdcbd7;font-size:.93rem;margin:0 0 24px;line-height:1.65}
+.accountTabs{display:flex;padding:4px;border:1px solid #ffffff26;background:#ffffff08;border-radius:999px;gap:4px;margin:0 0 20px}
+.accountTabs button{flex:1;border:0;background:none;color:#b6c8d8;border-radius:999px;padding:10px 16px;font-weight:600}
+.accountTabs button[aria-pressed="true"]{background:#f5f9fd;color:#041e30}
+.accountGoogle,.accountPrimary{width:100%;border:1px solid #bed8ec55;border-radius:999px;font-weight:650;padding:13px 15px;display:flex;justify-content:center;align-items:center;gap:12px;font-size:.95rem;text-decoration:none}
+.accountGoogle{background:#ffffff0a;color:#edf8ff}
+.accountGoogle span{font:800 20px sans-serif;color:#8bb8ff}
+.accountPrimary{background:#f5f9fd;color:#041e30;border-color:#f5f9fd}
+.accountPrimary:hover:not(:disabled){background:#dcecf8;color:#041e30}
+.accountDivider{display:flex;align-items:center;gap:10px;color:#adc2d2;font-size:.8rem;margin:18px 0}
+.accountDivider:before,.accountDivider:after{content:"";height:1px;flex:1;background:#ffffff23}
+.accountForm{display:grid;gap:15px}
+.accountForm label{display:grid;gap:7px;font-weight:600;font-size:.84rem;color:#d0e0ee}
+.accountForm input{font:inherit;font-weight:400;color:#f1f8ff;background:#ffffff08;border:1px solid #ffffff2b;border-radius:12px;padding:12px 14px;width:100%;outline:none}
+.accountForm input:focus{border-color:#a7d4f3;box-shadow:0 0 0 2px #9dc9f02b}
+.accountForm input::placeholder{color:#8fa5b5}
+.accountTextButton{border:none;background:transparent;color:#b9deff;font-size:.86rem;padding:5px 0;text-decoration:underline;text-underline-offset:3px}
+.accountForgot{justify-self:end}
+.accountGuest{display:block;text-align:center;margin:20px 0 0;color:#b9deff;font-size:.9rem;text-decoration:none}
+.accountPrivacy{font-size:.72rem;color:#98adbd;text-align:center;margin:25px 0 0;line-height:1.55}
+.accountNotice,.accountError{border:1px solid #74dfa655;background:#74dfa611;border-radius:12px;padding:12px 14px;font-size:.86rem;color:#baf8d4}
+.accountNotice{margin:16px 0 0}.accountError{border-color:#ff8aa555;background:#ff8aa511;color:#fec2d0;margin:16px 0 0}
+.accountProfile{display:flex;align-items:center;gap:15px;padding:16px;border:1px solid #ffffff24;border-radius:16px;overflow-wrap:anywhere}
+.accountProfile p{font-size:.84rem;color:#adc2d2;margin:4px 0 0}
+.accountAvatar{flex:0 0 48px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#225470;color:#fff;font-weight:700}
+.accountActions{display:grid;gap:12px;margin-top:22px}
+
+@media(max-width:768px){.workspaceNav .navRight{flex-wrap:wrap}}
