@@ -99,7 +99,9 @@ The API key stays on the server. Requests have a 30-second abort signal, bounded
 4. Open Dashboard, choose a roadmap path, start a topic, answer its quiz, and confirm that the next recommendation adapts. Generate a comic and save a notes PNG. Try the browser playground.
 5. Test all 11 supported audio languages and check the public demo in an incognito window.
 
-Add the verified public deployment URL, screenshot(s) and demo video here before the final hackathon submission.
+**Live demo:** [Open NerpuCode](https://marvelous-croissant-e81e14.netlify.app) (guest access; no test account required).
+
+**Hackathon walkthrough (2:05):** [Watch the demo video](https://drive.google.com/file/d/1hGL2EH0n3WnkcedJzEEi-EN_Fx1hAEZs/view?usp=drivesdk). It shows actual working Telugu lessons, quiz feedback and XP, translation, personalized roadmap advancement, BattleQuest, and Sarvam study tools.
 
 ---
 
